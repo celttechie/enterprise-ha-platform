@@ -1,0 +1,12 @@
+# Per-environment GitOps values for AWS EKS (Ephemeral Spot)
+environment: aws
+clusterName: enterprise-ha-eks
+secretStoreRef:
+  name: platform-aws-secrets-manager
+  kind: ClusterSecretStore
+refreshInterval: 1h
+storageClass: gp3
+ingressClass: alb
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 25

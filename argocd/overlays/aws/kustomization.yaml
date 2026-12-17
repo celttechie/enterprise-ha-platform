@@ -1,0 +1,34 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: platform-aws
+
+resources:
+  - ../base
+
+patches:
+  - target:
+      kind: ConfigMap
+      name: platform-environment-config
+    patch: |-
+      - op: replace
+        path: /data/ENVIRONMENT
+        value: aws
+      - op: replace
+        path: /data/STORAGE_CLASS
+        value: gp3
+      - op: replace
+        path: /data/INGRESS_CLASS
+        value: alb
+  - target:
+      group: external-secrets.io
+      version: v1beta1
+      kind: ExternalSecret
+      name: demo-app-credentials
+    patch: |-
+      - op: replace
+        path: /spec/secretStoreRef/name
+        value: platform-aws-secrets-manager
+      - op: replace
+        path: /spec/refreshInterval
+        value: 1h

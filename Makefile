@@ -87,8 +87,13 @@ crossplane-validate: ## Validate Crossplane XRD, Composition, and example manife
 	@echo "🧩 Validating Crossplane manifests..."
 	@bash crossplane/scripts/validate.sh
 
+.PHONY: gitops-validate
+gitops-validate: ## Validate Argo CD ApplicationSet, overlays, and ESO manifests
+	@echo "🔄 Validating GitOps (Argo CD + ESO) manifests..."
+	@bash argocd/scripts/validate.sh
+
 .PHONY: ci
-ci: lint crossplane-validate test ## Run full local pre-flight CI simulation
+ci: lint crossplane-validate gitops-validate test ## Run full local pre-flight CI simulation
 	@echo "✅ All local CI validations completed successfully!"
 
 # ---------------------------------------------------------------------------------------------------------------------

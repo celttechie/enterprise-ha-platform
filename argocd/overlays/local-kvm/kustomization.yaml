@@ -1,0 +1,34 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: platform-local-kvm
+
+resources:
+  - ../base
+
+patches:
+  - target:
+      kind: ConfigMap
+      name: platform-environment-config
+    patch: |-
+      - op: replace
+        path: /data/ENVIRONMENT
+        value: local-kvm
+      - op: replace
+        path: /data/STORAGE_CLASS
+        value: longhorn
+      - op: replace
+        path: /data/INGRESS_CLASS
+        value: cilium
+  - target:
+      group: external-secrets.io
+      version: v1beta1
+      kind: ExternalSecret
+      name: demo-app-credentials
+    patch: |-
+      - op: replace
+        path: /spec/secretStoreRef/name
+        value: platform-fake-store
+      - op: replace
+        path: /spec/refreshInterval
+        value: 5m

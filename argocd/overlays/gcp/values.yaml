@@ -1,0 +1,12 @@
+# Per-environment GitOps values for GCP GKE (Ephemeral Spot)
+environment: gcp
+clusterName: enterprise-ha-gke
+secretStoreRef:
+  name: platform-vault-store
+  kind: ClusterSecretStore
+refreshInterval: 1h
+storageClass: standard-rwo
+ingressClass: gke-l7-global-external-managed
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 25
