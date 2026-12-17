@@ -164,5 +164,5 @@ else
     exit 1
   fi
   echo "ℹ️ 'crossplane' CLI not installed; skipped live 'crossplane render' step."
-  echo "   Install via: curl -sL https://raw.githubusercontent.com/crossplane/crossplane/master/install.sh | sh"
+  echo "   Install via: curl -sL https://raw.githubusercontent.com/crossplane/crossplane/main/install.sh | sh"
 fi

@@ -79,21 +79,35 @@ bash crossplane/scripts/validate.sh --require-render
 ## Deploying to a Live Cluster (Local KVM, AWS EKS, or GCP GKE)
 
 ```bash
-# 1. Install Crossplane via Helm
+# 1. Install Crossplane v1.x via Helm (pinned version)
 helm repo add crossplane-stable https://charts.crossplane.io/stable
 helm repo update
 helm upgrade --install crossplane crossplane-stable/crossplane \
+  --version 1.20.15 \
   --namespace crossplane-system --create-namespace --wait
 
-# 2. Install Composition Function and provider-kubernetes
+# 2. Install Composition Function and provider-kubernetes (wait for CRDs to register)
 kubectl apply -f crossplane/functions/functions.yaml
+kubectl apply -f crossplane/providers/provider-kubernetes.yaml || true
+kubectl wait --for=condition=Healthy function/function-patch-and-transform --timeout=120s
+kubectl wait --for=condition=Healthy provider/provider-kubernetes --timeout=120s
 kubectl apply -f crossplane/providers/provider-kubernetes.yaml
 
-# 3. Install the XRD and Composition
+# 3. Grant least-privilege RBAC to provider-kubernetes for namespace guardrails
+SA=$(kubectl -n crossplane-system get sa -o name | grep provider-kubernetes | head -n 1 | cut -d/ -f2)
+kubectl create clusterrole provider-kubernetes-namespace-guardrails \
+  --verb=get,list,watch,create,update,patch,delete \
+  --resource=namespaces,resourcequotas,limitranges,networkpolicies.networking.k8s.io
+kubectl create clusterrolebinding provider-kubernetes-namespace-guardrails \
+  --clusterrole=provider-kubernetes-namespace-guardrails \
+  --serviceaccount="crossplane-system:${SA}"
+
+# 4. Install the XRD and Composition
 kubectl apply -f crossplane/apis/platform-namespace/definition.yaml
+kubectl wait --for=condition=Established xrd/xplatformnamespaces.platform.enterprise-ha.io --timeout=60s
 kubectl apply -f crossplane/apis/platform-namespace/composition.yaml
 
-# 4. Submit a self-service Claim
+# 5. Submit a self-service Claim
 kubectl apply -f crossplane/examples/platform-namespace-claim.yaml
 kubectl get platformnamespaces,xplatformnamespaces
 ```
