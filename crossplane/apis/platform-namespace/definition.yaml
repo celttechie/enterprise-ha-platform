@@ -1,0 +1,94 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: CompositeResourceDefinition
+metadata:
+  name: xplatformnamespaces.platform.enterprise-ha.io
+  labels:
+    app.kubernetes.io/part-of: enterprise-ha-platform
+    platform.enterprise-ha.io/tier: platform
+spec:
+  group: platform.enterprise-ha.io
+  names:
+    kind: XPlatformNamespace
+    plural: xplatformnamespaces
+  claimNames:
+    kind: PlatformNamespace
+    plural: platformnamespaces
+  defaultCompositionRef:
+    name: hardened-platform-namespace
+  versions:
+    - name: v1alpha1
+      served: true
+      referenceable: true
+      additionalPrinterColumns:
+        - name: TEAM
+          type: string
+          jsonPath: .spec.parameters.team
+        - name: TIER
+          type: string
+          jsonPath: .spec.parameters.tier
+        - name: ENV
+          type: string
+          jsonPath: .spec.parameters.environment
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required:
+                - parameters
+              properties:
+                parameters:
+                  type: object
+                  required:
+                    - namespaceName
+                    - team
+                    - tier
+                    - environment
+                  properties:
+                    namespaceName:
+                      type: string
+                      description: Target Kubernetes namespace name to provision.
+                      pattern: "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+                      maxLength: 63
+                    team:
+                      type: string
+                      description: Owning engineering team label for chargeback and RBAC.
+                      minLength: 2
+                      maxLength: 63
+                    costCenter:
+                      type: string
+                      description: Cost center identifier for FinOps attribution.
+                      default: "platform-shared"
+                    tier:
+                      type: string
+                      description: Standardized compute quota tier for the workload namespace.
+                      enum:
+                        - small
+                        - medium
+                        - large
+                      default: small
+                    environment:
+                      type: string
+                      description: Target infrastructure environment hosting the namespace.
+                      enum:
+                        - local-kvm
+                        - aws
+                        - gcp
+                    podSecurityStandard:
+                      type: string
+                      description: Pod Security Admission enforcement profile.
+                      enum:
+                        - restricted
+                        - baseline
+                      default: restricted
+                    providerConfigName:
+                      type: string
+                      description: Name of the provider-kubernetes ProviderConfig to target.
+                      default: default
+            status:
+              type: object
+              properties:
+                namespaceReady:
+                  type: boolean
+                  description: Indicates whether the hardened namespace and guardrails are ready.

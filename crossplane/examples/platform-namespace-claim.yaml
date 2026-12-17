@@ -1,0 +1,16 @@
+apiVersion: platform.enterprise-ha.io/v1alpha1
+kind: PlatformNamespace
+metadata:
+  name: payments-api
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: enterprise-ha-platform
+spec:
+  parameters:
+    namespaceName: payments-api
+    team: payments
+    costCenter: cc-4200
+    tier: medium
+    environment: local-kvm
+    podSecurityStandard: restricted
+    providerConfigName: default
