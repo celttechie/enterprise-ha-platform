@@ -1,0 +1,211 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: hardened-platform-namespace
+  labels:
+    app.kubernetes.io/part-of: enterprise-ha-platform
+    platform.enterprise-ha.io/api: platform-namespace
+    provider: kubernetes
+spec:
+  compositeTypeRef:
+    apiVersion: platform.enterprise-ha.io/v1alpha1
+    kind: XPlatformNamespace
+  mode: Pipeline
+  pipeline:
+    - step: patch-and-transform
+      functionRef:
+        name: function-patch-and-transform
+      input:
+        apiVersion: pt.fn.crossplane.io/v1beta1
+        kind: Resources
+        resources:
+          - name: hardened-namespace
+            base:
+              apiVersion: kubernetes.crossplane.io/v1alpha2
+              kind: Object
+              spec:
+                providerConfigRef:
+                  name: default
+                forProvider:
+                  manifest:
+                    apiVersion: v1
+                    kind: Namespace
+                    metadata:
+                      name: placeholder
+                      labels:
+                        app.kubernetes.io/managed-by: crossplane
+                        app.kubernetes.io/part-of: enterprise-ha-platform
+                        pod-security.kubernetes.io/enforce: restricted
+                        pod-security.kubernetes.io/audit: restricted
+                        pod-security.kubernetes.io/warn: restricted
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.providerConfigName
+                toFieldPath: spec.providerConfigRef.name
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.namespaceName
+                toFieldPath: spec.forProvider.manifest.metadata.name
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.team
+                toFieldPath: spec.forProvider.manifest.metadata.labels["platform.enterprise-ha.io/team"]
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.costCenter
+                toFieldPath: spec.forProvider.manifest.metadata.labels["platform.enterprise-ha.io/cost-center"]
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.environment
+                toFieldPath: spec.forProvider.manifest.metadata.labels["platform.enterprise-ha.io/environment"]
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.tier
+                toFieldPath: spec.forProvider.manifest.metadata.labels["platform.enterprise-ha.io/tier"]
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.podSecurityStandard
+                toFieldPath: spec.forProvider.manifest.metadata.labels["pod-security.kubernetes.io/enforce"]
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.podSecurityStandard
+                toFieldPath: spec.forProvider.manifest.metadata.labels["pod-security.kubernetes.io/audit"]
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.podSecurityStandard
+                toFieldPath: spec.forProvider.manifest.metadata.labels["pod-security.kubernetes.io/warn"]
+
+          - name: namespace-resource-quota
+            base:
+              apiVersion: kubernetes.crossplane.io/v1alpha2
+              kind: Object
+              spec:
+                providerConfigRef:
+                  name: default
+                forProvider:
+                  manifest:
+                    apiVersion: v1
+                    kind: ResourceQuota
+                    metadata:
+                      name: platform-default-quota
+                      namespace: placeholder
+                      labels:
+                        app.kubernetes.io/managed-by: crossplane
+                    spec:
+                      hard:
+                        requests.cpu: "2"
+                        limits.cpu: "4"
+                        requests.memory: 4Gi
+                        limits.memory: 8Gi
+                        pods: "20"
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.providerConfigName
+                toFieldPath: spec.providerConfigRef.name
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.namespaceName
+                toFieldPath: spec.forProvider.manifest.metadata.namespace
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.tier
+                toFieldPath: spec.forProvider.manifest.spec.hard["requests.cpu"]
+                transforms:
+                  - type: map
+                    map:
+                      small: "2"
+                      medium: "4"
+                      large: "8"
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.tier
+                toFieldPath: spec.forProvider.manifest.spec.hard["limits.cpu"]
+                transforms:
+                  - type: map
+                    map:
+                      small: "4"
+                      medium: "8"
+                      large: "16"
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.tier
+                toFieldPath: spec.forProvider.manifest.spec.hard["requests.memory"]
+                transforms:
+                  - type: map
+                    map:
+                      small: 4Gi
+                      medium: 8Gi
+                      large: 16Gi
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.tier
+                toFieldPath: spec.forProvider.manifest.spec.hard["limits.memory"]
+                transforms:
+                  - type: map
+                    map:
+                      small: 8Gi
+                      medium: 16Gi
+                      large: 32Gi
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.tier
+                toFieldPath: spec.forProvider.manifest.spec.hard.pods
+                transforms:
+                  - type: map
+                    map:
+                      small: "20"
+                      medium: "50"
+                      large: "100"
+
+          - name: namespace-limit-range
+            base:
+              apiVersion: kubernetes.crossplane.io/v1alpha2
+              kind: Object
+              spec:
+                providerConfigRef:
+                  name: default
+                forProvider:
+                  manifest:
+                    apiVersion: v1
+                    kind: LimitRange
+                    metadata:
+                      name: platform-default-limits
+                      namespace: placeholder
+                      labels:
+                        app.kubernetes.io/managed-by: crossplane
+                    spec:
+                      limits:
+                        - type: Container
+                          defaultRequest:
+                            cpu: 100m
+                            memory: 128Mi
+                          default:
+                            cpu: 500m
+                            memory: 512Mi
+                          max:
+                            cpu: "4"
+                            memory: 4Gi
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.providerConfigName
+                toFieldPath: spec.providerConfigRef.name
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.namespaceName
+                toFieldPath: spec.forProvider.manifest.metadata.namespace
+
+          - name: namespace-default-deny-netpol
+            base:
+              apiVersion: kubernetes.crossplane.io/v1alpha2
+              kind: Object
+              spec:
+                providerConfigRef:
+                  name: default
+                forProvider:
+                  manifest:
+                    apiVersion: networking.k8s.io/v1
+                    kind: NetworkPolicy
+                    metadata:
+                      name: platform-default-deny-ingress
+                      namespace: placeholder
+                      labels:
+                        app.kubernetes.io/managed-by: crossplane
+                    spec:
+                      podSelector: {}
+                      policyTypes:
+                        - Ingress
+                      ingress:
+                        - from:
+                            - podSelector: {}
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.providerConfigName
+                toFieldPath: spec.providerConfigRef.name
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.namespaceName
+                toFieldPath: spec.forProvider.manifest.metadata.namespace

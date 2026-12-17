@@ -82,8 +82,13 @@ test: ## Run unit tests and baseline structure validation
 		$(PYTHON) -m unittest discover tests; \
 	fi
 
+.PHONY: crossplane-validate
+crossplane-validate: ## Validate Crossplane XRD, Composition, and example manifests
+	@echo "🧩 Validating Crossplane manifests..."
+	@bash crossplane/scripts/validate.sh
+
 .PHONY: ci
-ci: lint test ## Run full local pre-flight CI simulation
+ci: lint crossplane-validate test ## Run full local pre-flight CI simulation
 	@echo "✅ All local CI validations completed successfully!"
 
 # ---------------------------------------------------------------------------------------------------------------------

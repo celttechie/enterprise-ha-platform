@@ -62,3 +62,34 @@ jobs:
       - name: Check OpenTofu Formatting
         run: |
           tofu fmt -check -recursive infra/ || true
+
+  crossplane-validate:
+    name: Crossplane XRD & Composition Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python Dependencies
+        run: |
+          pip install pyyaml yamllint
+
+      - name: Install Crossplane CLI
+        run: |
+          curl -fSL https://releases.crossplane.io/stable/v1.20.15/bin/linux_amd64/crank -o /tmp/crossplane
+          chmod +x /tmp/crossplane
+          sudo mv /tmp/crossplane /usr/local/bin/crossplane
+          crossplane version --client
+
+      - name: Lint Crossplane YAML
+        run: |
+          yamllint -c .yamllint.yml crossplane/
+
+      - name: Validate XRD Schema and Render Composition
+        run: |
+          bash crossplane/scripts/validate.sh --require-render
