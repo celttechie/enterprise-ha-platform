@@ -120,6 +120,35 @@ make deploy TARGET=gcp
 make demo
 ```
 
+### 6. Cost Guardrails, Budget Checks & Teardown
+Verify active cloud resources, inspect budget thresholds, and cleanly tear down ephemeral cloud clusters after testing:
+```bash
+# Audit active cloud resources and spend guardrails
+make guardrail-check
+
+# Inspect active AWS budget spend and alert thresholds
+make budget
+
+# Tear down ephemeral cloud infrastructure when finished
+make destroy TARGET=aws
+make destroy TARGET=gcp
+```
+
+---
+
+## 🛠️ Operations & Validation Commands
+
+| Command | Purpose |
+| :--- | :--- |
+| `make ci` | Run full local quality gates (`yamllint`, `flake8`, `tofu fmt`, Crossplane, GitOps, `pytest`) |
+| `make crossplane-validate` | Validate Crossplane XRD, Pipeline Composition, and `crossplane render` |
+| `make gitops-validate` | Validate Argo CD `ApplicationSet`, Kustomize overlays, and ESO manifests (`kubeconform`) |
+| `make guardrail-check` | Audit active cloud resources and spend guardrails ([ADR-0003](docs/adr/0003-multi-cloud-abstraction-and-spot-cost-guardrails.md)) |
+| `make budget` | Inspect active AWS Budget spend and alert thresholds ($5.00 limit) |
+| `make chaos-cp` | Execute Local KVM control plane HA quorum & VIP failover drill |
+| `make chaos-restore` | Restore destroyed KVM cluster nodes and verify 6/6 Ready + etcd quorum |
+| `make destroy TARGET=<env>` | Tear down infrastructure for `local-kvm`, `aws`, or `gcp` |
+
 ---
 
 ## 🛡️ Security Posture
@@ -134,8 +163,26 @@ make demo
 
 ## 📚 Documentation Reference
 
+### Core Guides
 * **[Implementation Plan & Roadmap](docs/IMPLEMENTATION_PLAN.md)**
-* **[Architecture Decision Records (ADRs)](docs/adr/0001-record-architecture-decisions.md)**
+* **[Crossplane Self-Service Control Plane](crossplane/README.md)** (`PlatformNamespace` XRD & Pipeline Composition)
+* **[GitOps Multi-Cluster Delivery & External Secrets Operator](argocd/README.md)** (Argo CD `ApplicationSet` & ESO)
 * **[Security Architecture Model](docs/security/security-model.md)**
 * **[Demonstration & Media Recording Runbook](docs/operations/demonstration-runbook.md)**
-* **[Homelab & Cross-Project Master Index](file:///home/bjarrett/Projects/lab-docs/PROJECT_INDEX.md)**
+
+### Architecture Decision Records (ADRs)
+* [ADR-0001: Record Architecture Decisions](docs/adr/0001-record-architecture-decisions.md)
+* [ADR-0002: Decoupled Monorepo Tiering](docs/adr/0002-decoupled-monorepo-tiering.md)
+* [ADR-0003: Multi-Cloud Abstraction & Spot Cost Guardrails](docs/adr/0003-multi-cloud-abstraction-and-spot-cost-guardrails.md)
+* [ADR-0004: Event-Driven Autoscaling with KEDA](docs/adr/0004-event-driven-autoscaling-with-keda.md)
+* [ADR-0005: Environment Neutrality & Variable-Driven Infrastructure](docs/adr/0005-environment-neutrality-and-variable-driven-infrastructure.md)
+* [ADR-0006: Native Talos Configuration via OpenTofu Provider](docs/adr/0006-native-talos-configuration-via-opentofu-provider.md)
+* [ADR-0007: Control Plane Load Balancing & Fast VIP Failover](docs/adr/0007-control-plane-load-balancing-and-fast-vip-failover.md)
+* [ADR-0008: Single Shared NAT Gateway for Ephemeral Cloud Testbeds](docs/adr/0008-single-shared-nat-gateway-for-ephemeral-cloud-testbeds.md)
+* [ADR-0009: Crossplane Control Plane Boundary with OpenTofu](docs/adr/0009-crossplane-control-plane-boundary-with-opentofu.md)
+* [ADR-0010: GitOps ApplicationSet & External Secrets Operator](docs/adr/0010-gitops-applicationset-and-external-secrets-operator.md)
+
+### Milestone Reports
+* **Phase 1 (Local KVM):** [M1.1 KVM Cluster](docs/milestones/milestone-1.1-kvm-cluster-module.md) | [M1.2 Talos HA VIP](docs/milestones/milestone-1.2-talos-ha-vip.md) | [M1.3 Cilium & Longhorn](docs/milestones/milestone-1.3-cilium-and-longhorn-storage.md) | [M1.4 Control Plane Quorum Chaos](docs/milestones/milestone-1.4-control-plane-quorum-chaos.md)
+* **Phase 2 (AWS EKS):** [M2.1 AWS EKS Module](docs/milestones/milestone-2.1-aws-eks-module.md) | [M2.2 Spot NodeGroup](docs/milestones/milestone-2.2-aws-eks-spot-nodegroup.md) | [M2.3 AWS LBC & EBS CSI](docs/milestones/milestone-2.3-aws-lbc-and-ebs-csi.md) | [M2.4 Cost Guardrails & Budgets](docs/milestones/milestone-2.4-cost-guardrails-and-budgets.md)
+* **Phase 3 (GCP GKE):** [M3.1 GCP GKE Cluster](docs/milestones/milestone-3.1-gcp-gke-cluster.md) | [M3.2 Spot NodePool & Workload Identity](docs/milestones/milestone-3.2-gcp-gke-spot-nodepool.md)

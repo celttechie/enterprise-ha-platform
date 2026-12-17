@@ -38,8 +38,12 @@ Before recording or presenting:
 
 ### Step 3: Failure Injection (High Availability Drill)
 While traffic is at its peak:
-* **On Local KVM:**
+* **On Local KVM (automated control-plane quorum drill or manual worker termination):**
   ```bash
+  # Automated control plane quorum & VIP failover drill
+  make chaos-cp
+
+  # Or manually terminate a worker VM
   virsh destroy <target-worker-vm>
   ```
 * **On AWS (EKS Spot):**
@@ -48,6 +52,31 @@ While traffic is at its peak:
   ```
 * **Observation:** The target node transitions to `NotReady`. Pods residing on that node enter `Terminating` and are instantly reconstituted on surviving worker nodes.
 * **Result Verification:** `k6` logs show `0.00%` failed HTTP requests.
+
+### Step 4: Automated Teardown & Cost Guardrail Verification
+Immediately after completing a cloud demonstration or recording session, tear down ephemeral cloud infrastructure and verify zero orphaned resources remain:
+
+1. **Delete any active Crossplane Claims first** (if external cloud resources were provisioned via Crossplane, per [ADR-0009](../adr/0009-crossplane-control-plane-boundary-with-opentofu.md)):
+   ```bash
+   kubectl delete -f crossplane/examples/platform-namespace-claim.yaml --ignore-not-found
+   ```
+2. **Destroy the ephemeral cloud cluster:**
+   ```bash
+   # AWS EKS teardown
+   make destroy TARGET=aws
+
+   # Or GCP GKE teardown
+   make destroy TARGET=gcp
+   ```
+3. **Verify zero orphaned cloud resources and inspect budget status:**
+   ```bash
+   make guardrail-check
+   make budget
+   ```
+4. **Restore Local KVM nodes (if running on `local-kvm`):**
+   ```bash
+   make chaos-restore
+   ```
 
 ---
 

@@ -3,7 +3,7 @@
 [![CI Status](https://img.shields.io/badge/CI-Passing-brightgreen.svg)](#)
 [![Security Scan](https://img.shields.io/badge/Security-Gitleaks%20Verified-blue.svg)](#)
 [![Architecture](https://img.shields.io/badge/Architecture-Decoupled%20Three--Tier-orange.svg)](#)
-[![Multi-Cloud](https://img.shields.io/badge/Targets-Local%20KVM%20%7C%20AWS%20%7C%20GCP-teal.svg)](#)
+[![Multi-Cloud](https://img.shields.io/badge/Targets-Local%20KVM%20%7C%20AWS%20EKS%20%7C%20GCP%20GKE-teal.svg)](#)
 
 ---
 
@@ -19,25 +19,29 @@ Demonstrate enterprise High Availability, event-driven horizontal scalability, a
 ## 🗺️ Milestone Roadmap
 
 ### Phase 1: Local KVM High Availability ($0 Baseline)
-- [x] **M1.1**: Define OpenTofu module `infra/modules/kvm-cluster` (3 Control Plane + 3 Worker VMs on network bridge with secondary disks for Longhorn).
-- [x] **M1.2**: Implement virtual control plane floating IP (VIP failover and Talos HA configs).
-- [x] **M1.3**: Deploy Longhorn Distributed Block Storage with 3x volume replication across virtual workers.
-- [x] **M1.4**: Validate control plane quorum survival by terminating CP-1 during active API queries.
+- [x] **[M1.1](milestones/milestone-1.1-kvm-cluster-module.md)**: Define OpenTofu module `infra/modules/kvm-cluster` (3 Control Plane + 3 Worker VMs on network bridge with secondary disks for Longhorn).
+- [x] **[M1.2](milestones/milestone-1.2-talos-ha-vip.md)**: Implement virtual control plane floating IP (VIP failover and Talos HA configs — [ADR-0006](adr/0006-native-talos-configuration-via-opentofu-provider.md), [ADR-0007](adr/0007-control-plane-load-balancing-and-fast-vip-failover.md)).
+- [x] **[M1.3](milestones/milestone-1.3-cilium-and-longhorn-storage.md)**: Deploy Cilium eBPF CNI and Longhorn Distributed Block Storage with 3x volume replication across virtual workers.
+- [x] **[M1.4](milestones/milestone-1.4-control-plane-quorum-chaos.md)**: Validate control plane quorum survival by terminating CP-1 during active API queries (`make chaos-cp`).
 
 ### Phase 2: Ephemeral AWS EKS Module with Cost Guardrails
-- [x] **M2.1**: Define OpenTofu module `infra/modules/aws-eks` (Multi-AZ VPC with single shared NAT Gateway [ADR-0008], KMS envelope encryption, keyless SSM, and EKS Cluster).
-- [x] **M2.2**: Configure Spot NodeGroup (`t3.medium` / `t3a.medium`) with AWS Pod Identity / IRSA and EKS Addons.
-- [x] **M2.3**: Deploy AWS Load Balancer Controller (ALB/NLB) and EBS CSI Driver with Pod Identity.
-- [x] **M2.4**: Implement automated teardown safeguards and AWS Budget alarms ($5.00 limit).
+- [x] **[M2.1](milestones/milestone-2.1-aws-eks-module.md)**: Define OpenTofu module `infra/modules/aws-eks` (Multi-AZ VPC with single shared NAT Gateway [[ADR-0008](adr/0008-single-shared-nat-gateway-for-ephemeral-cloud-testbeds.md)], KMS envelope encryption, keyless SSM, and EKS Cluster).
+- [x] **[M2.2](milestones/milestone-2.2-aws-eks-spot-nodegroup.md)**: Configure Spot NodeGroup (`t3.medium` / `t3a.medium`) with AWS Pod Identity / IRSA and EKS Addons.
+- [x] **[M2.3](milestones/milestone-2.3-aws-lbc-and-ebs-csi.md)**: Deploy AWS Load Balancer Controller (ALB/NLB) and EBS CSI Driver with Pod Identity.
+- [x] **[M2.4](milestones/milestone-2.4-cost-guardrails-and-budgets.md)**: Implement automated teardown safeguards (`make guardrail-check`) and AWS Budget alarms ($5.00 limit, `make budget`).
 
 ### Phase 3: Ephemeral GCP GKE Module (Parity & Free Tier)
-- [x] **M3.1**: Define OpenTofu module `infra/modules/gcp-gke` (VPC and Zonal GKE Cluster for $0 management fee).
-- [x] **M3.2**: Configure Spot NodePool with Google Cloud Workload Identity Federation.
+- [x] **[M3.1](milestones/milestone-3.1-gcp-gke-cluster.md)**: Define OpenTofu module `infra/modules/gcp-gke` (VPC and Zonal GKE Cluster for $0 management fee).
+- [x] **[M3.2](milestones/milestone-3.2-gcp-gke-spot-nodepool.md)**: Configure Spot NodePool with Google Cloud Workload Identity Federation.
 - [ ] **M3.3**: Configure GKE Gateway API and GCP Compute Persistent Disk CSI Driver.
+
+### Control Plane & GitOps Foundations (Cross-Cutting)
+- [x] **[Crossplane Self-Service Control Plane](../crossplane/README.md)**: `XPlatformNamespace` / `PlatformNamespace` XRD & Pipeline Composition (`function-patch-and-transform`) composing hardened `Namespace` (Pod Security `restricted`), tier-mapped `ResourceQuota`, `LimitRange`, and default-deny `NetworkPolicy`, verified via `crossplane render` in CI ([ADR-0009](adr/0009-crossplane-control-plane-boundary-with-opentofu.md)).
+- [x] **[Argo CD ApplicationSet & External Secrets Operator](../argocd/README.md)**: Multi-cluster `ApplicationSet` (`local-kvm`, `aws`, `gcp`) with Kustomize overlays and ESO `ClusterSecretStore` (AWS Secrets Manager, HashiCorp Vault, local/CI `fake` provider) + `ExternalSecret`, verified via `kubeconform -strict` in CI ([ADR-0010](adr/0010-gitops-applicationset-and-external-secrets-operator.md)).
 
 ### Phase 4: Common Kubernetes Platform Services Layer
 - [ ] **M4.1**: Standardize Ingress Gateway (Envoy Gateway / Ingress-Nginx) across all three targets.
-- [ ] **M4.2**: Deploy Metrics Server and **KEDA** (Kubernetes Event-Driven Autoscaling) operator.
+- [ ] **M4.2**: Deploy Metrics Server and **KEDA** (Kubernetes Event-Driven Autoscaling) operator ([ADR-0004](adr/0004-event-driven-autoscaling-with-keda.md)).
 - [ ] **M4.3**: Deploy CloudNative-PG Operator for automated PostgreSQL primary/replica failover.
 - [ ] **M4.4**: Deploy Prometheus & Grafana with pre-configured HA and autoscaling dashboards.
 
@@ -50,4 +54,4 @@ Demonstrate enterprise High Availability, event-driven horizontal scalability, a
 - [ ] **M6.1**: Implement `k6` load generation script simulating 500+ concurrent users / 2,000 RPS.
 - [ ] **M6.2**: Author `workloads/chaos-drills/run-drill.sh` automating the Black Friday surge + node termination.
 - [ ] **M6.3**: Verify zero dropped requests (100% HTTP 200, 0% 5xx) during node crash.
-- [ ] **M6.4**: Record terminal animation (`k9s` split-screen) and export Grafana dashboard snapshots for publication.
+- [ ] **M6.4**: Record terminal animation (`k9s` split-screen) and export Grafana dashboard snapshots for publication ([Demonstration Runbook](operations/demonstration-runbook.md)).
