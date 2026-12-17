@@ -81,9 +81,9 @@ jobs:
 
       - name: Install Crossplane CLI
         run: |
-          curl -fSL https://releases.crossplane.io/stable/v1.20.15/bin/linux_amd64/crank -o crossplane
-          chmod +x crossplane
-          sudo mv crossplane /usr/local/bin/crossplane
+          curl -fSL https://releases.crossplane.io/stable/v1.20.15/bin/linux_amd64/crank -o /tmp/crossplane
+          chmod +x /tmp/crossplane
+          sudo mv /tmp/crossplane /usr/local/bin/crossplane
           crossplane version --client
 
       - name: Lint Crossplane YAML
