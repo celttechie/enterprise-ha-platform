@@ -93,3 +93,35 @@ jobs:
       - name: Validate XRD Schema and Render Composition
         run: |
           bash crossplane/scripts/validate.sh --require-render
+
+  gitops-validate:
+    name: GitOps (Argo CD & ESO) Schema Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python Dependencies
+        run: |
+          pip install pyyaml yamllint
+
+      - name: Install kubeconform
+        run: |
+          curl -fSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz -o /tmp/kubeconform.tar.gz
+          tar -xzf /tmp/kubeconform.tar.gz -C /tmp kubeconform
+          chmod +x /tmp/kubeconform
+          sudo mv /tmp/kubeconform /usr/local/bin/kubeconform
+          kubeconform -v
+
+      - name: Lint GitOps YAML
+        run: |
+          yamllint -c .yamllint.yml argocd/
+
+      - name: Validate ApplicationSet, Overlays, and ESO with kubeconform
+        run: |
+          bash argocd/scripts/validate.sh --require-kubeconform

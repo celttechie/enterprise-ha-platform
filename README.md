@@ -54,6 +54,18 @@ enterprise-ha-platform/
 │   ├── storage/            # Distributed CSI / Operators (Longhorn, CloudNative-PG)
 │   └── observability/      # Prometheus & Grafana monitoring stack
 │
+├── crossplane/             # Control Plane: Self-Service XRDs & Pipeline Compositions
+│   ├── apis/               # CompositeResourceDefinitions & Compositions (PlatformNamespace)
+│   ├── functions/          # Composition Functions (function-patch-and-transform)
+│   ├── providers/          # Crossplane Providers & ProviderConfigs
+│   └── examples/           # Sample developer Claims & XRs
+│
+├── argocd/                 # GitOps Delivery & External Secrets Operator (ESO)
+│   ├── projects/           # Scoped Argo CD AppProject
+│   ├── applicationsets/    # Multi-cluster ApplicationSet (local-kvm, aws, gcp)
+│   ├── overlays/           # Per-environment Kustomize overlays & values
+│   └── external-secrets/   # ClusterSecretStores (AWS, Vault, fake) & ExternalSecrets
+│
 ├── workloads/              # TIER 3: Applications & Resilience Harness
 │   ├── demo-app/           # High-throughput ingestion API & worker pool
 │   ├── load-tests/         # Synthetic traffic generation (k6 / Locust)
@@ -113,8 +125,10 @@ make demo
 ## 🛡️ Security Posture
 
 * **Zero Secret Leakage:** Integrated `gitleaks` pre-commit hooks and GitHub Actions workflows block private keys, tokens, and cloud credentials before they touch git history.
+* **Externalized Secrets & Rotation (ESO):** Workloads consume credentials via [External Secrets Operator](argocd/README.md) (`ClusterSecretStore` + `ExternalSecret`) backed by AWS Secrets Manager, HashiCorp Vault, or a local `fake` provider for zero-spend CI validation ([ADR-0010](docs/adr/0010-gitops-applicationset-and-external-secrets-operator.md)).
+* **GitOps Multi-Cluster Reconciliation:** [Argo CD `ApplicationSet`](argocd/applicationsets/platform-multi-cluster.yaml) fans out per-environment overlays across `local-kvm`, `aws`, and `gcp` with automated pruning and drift self-healing.
 * **Identity Federation:** Pods authenticate to cloud APIs via **EKS Pod Identity** or **GCP Workload Identity**—never long-lived static API keys.
-* **Restricted Workloads:** Containers run as non-root with read-only root filesystems and dropped capabilities.
+* **Restricted Workloads:** Containers run as non-root with read-only root filesystems and dropped capabilities (enforced via Crossplane `PlatformNamespace` Pod Security Admission, [ADR-0009](docs/adr/0009-crossplane-control-plane-boundary-with-opentofu.md)).
 
 ---
 

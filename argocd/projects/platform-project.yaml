@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: enterprise-ha-platform
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: enterprise-ha-platform
+spec:
+  description: Multi-cloud HA platform services and workload delivery across KVM, EKS, and GKE
+  sourceRepos:
+    - https://github.com/celttechie/enterprise-ha-platform.git
+    - https://charts.external-secrets.io
+    - https://charts.crossplane.io/stable
+  destinations:
+    - namespace: "platform-*"
+      server: "*"
+    - namespace: "external-secrets"
+      server: "*"
+    - namespace: "demo-app"
+      server: "*"
+    - namespace: "argocd"
+      server: "*"
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: external-secrets.io
+      kind: ClusterSecretStore
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  orphanedResources:
+    warn: true

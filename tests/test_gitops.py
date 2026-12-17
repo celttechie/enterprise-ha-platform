@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Unit tests for Argo CD ApplicationSet, Kustomize overlays, and ESO manifests."""
+
+import json
+import os
+import subprocess
+import unittest
+import yaml
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+ARGOCD_DIR = os.path.join(REPO_ROOT, "argocd")
+
+
+def load_yaml(rel_path):
+    """Load a YAML file relative to argocd/."""
+    full_path = os.path.join(ARGOCD_DIR, rel_path)
+    with open(full_path, "r", encoding="utf-8") as fh:
+        return yaml.safe_load(fh)
+
+
+class TestGitOpsManifests(unittest.TestCase):
+    """Validate Argo CD AppProject, ApplicationSet, Overlays, and ESO resources."""
+
+    def setUp(self):
+        self.project = load_yaml("projects/platform-project.yaml")
+        self.appset = load_yaml("applicationsets/platform-multi-cluster.yaml")
+        self.ext_secret = load_yaml("external-secrets/external-secret-demo-app.yaml")
+        self.stores = {
+            doc["metadata"]["name"]: doc
+            for doc in (
+                load_yaml("external-secrets/cluster-secret-store-aws.yaml"),
+                load_yaml("external-secrets/cluster-secret-store-vault.yaml"),
+                load_yaml("external-secrets/cluster-secret-store-fake.yaml"),
+            )
+        }
+
+    def test_appproject_and_applicationset_structure(self):
+        self.assertEqual(self.project["apiVersion"], "argoproj.io/v1alpha1")
+        self.assertEqual(self.project["kind"], "AppProject")
+        self.assertEqual(self.appset["apiVersion"], "argoproj.io/v1alpha1")
+        self.assertEqual(self.appset["kind"], "ApplicationSet")
+        self.assertEqual(
+            self.appset["spec"]["template"]["spec"]["project"],
+            self.project["metadata"]["name"],
+        )
+        sync_auto = self.appset["spec"]["template"]["spec"]["syncPolicy"]["automated"]
+        self.assertTrue(sync_auto["prune"])
+        self.assertTrue(sync_auto["selfHeal"])
+
+    def test_applicationset_covers_all_three_targets(self):
+        elements = self.appset["spec"]["generators"][0]["list"]["elements"]
+        envs = {el["env"]: el for el in elements}
+        self.assertEqual(set(envs.keys()), {"local-kvm", "aws", "gcp"})
+
+        for env, el in envs.items():
+            self.assertIn(el["secretStore"], self.stores)
+            values = load_yaml(f"overlays/{env}/values.yaml")
+            self.assertEqual(values["environment"], env)
+            self.assertEqual(values["secretStoreRef"]["name"], el["secretStore"])
+            self.assertEqual(values["storageClass"], el["storageClass"])
+            self.assertEqual(values["ingressClass"], el["ingressClass"])
+
+    def test_eso_external_secret_matches_fake_provider(self):
+        self.assertEqual(self.ext_secret["apiVersion"], "external-secrets.io/v1beta1")
+        self.assertEqual(self.ext_secret["kind"], "ExternalSecret")
+        fake_store = self.stores["platform-fake-store"]
+        fake_data = {
+            entry["key"]: json.loads(entry["value"])
+            for entry in fake_store["spec"]["provider"]["fake"]["data"]
+        }
+        for item in self.ext_secret["spec"]["data"]:
+            key = item["remoteRef"]["key"]
+            prop = item["remoteRef"]["property"]
+            self.assertIn(key, fake_data)
+            self.assertIn(prop, fake_data[key])
+
+    def test_validate_script_execution(self):
+        script_path = os.path.join(ARGOCD_DIR, "scripts", "validate.sh")
+        res = subprocess.run([script_path], capture_output=True, text=True)
+        self.assertEqual(
+            res.returncode,
+            0,
+            f"argocd/scripts/validate.sh failed:\n{res.stdout}\n{res.stderr}",
+        )
+        self.assertIn(
+            "Offline Argo CD ApplicationSet, Overlays, and ESO consistency checks passed!",
+            res.stdout,
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,12 @@
+# Per-environment GitOps values for Local KVM (Talos Linux)
+environment: local-kvm
+clusterName: in-cluster
+secretStoreRef:
+  name: platform-fake-store
+  kind: ClusterSecretStore
+refreshInterval: 5m
+storageClass: longhorn
+ingressClass: cilium
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 10

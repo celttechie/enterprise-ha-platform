@@ -1,0 +1,69 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: enterprise-ha-platform-clusters
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: enterprise-ha-platform
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - list:
+        elements:
+          - env: local-kvm
+            clusterName: in-cluster
+            clusterUrl: https://kubernetes.default.svc
+            secretStore: platform-fake-store
+            storageClass: longhorn
+            ingressClass: cilium
+          - env: aws
+            clusterName: enterprise-ha-eks
+            clusterUrl: https://eks-control-plane.placeholder.local
+            secretStore: platform-aws-secrets-manager
+            storageClass: gp3
+            ingressClass: alb
+          - env: gcp
+            clusterName: enterprise-ha-gke
+            clusterUrl: https://gke-control-plane.placeholder.local
+            secretStore: platform-vault-store
+            storageClass: standard-rwo
+            ingressClass: gke-l7-global-external-managed
+  template:
+    metadata:
+      name: "platform-{{.env}}"
+      labels:
+        app.kubernetes.io/part-of: enterprise-ha-platform
+        platform.enterprise-ha.io/environment: "{{.env}}"
+      annotations:
+        platform.enterprise-ha.io/secret-store: "{{.secretStore}}"
+        platform.enterprise-ha.io/storage-class: "{{.storageClass}}"
+        platform.enterprise-ha.io/ingress-class: "{{.ingressClass}}"
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: enterprise-ha-platform
+      source:
+        repoURL: https://github.com/celttechie/enterprise-ha-platform.git
+        targetRevision: main
+        path: "argocd/overlays/{{.env}}"
+      destination:
+        server: "{{.clusterUrl}}"
+        namespace: "platform-{{.env}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+          allowEmpty: false
+        syncOptions:
+          - CreateNamespace=true
+          - PrunePropagationPolicy=foreground
+          - PruneLast=true
+          - ServerSideApply=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m
