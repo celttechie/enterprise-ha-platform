@@ -79,3 +79,10 @@ In the AWS EKS cloud environment, deterministic secret handling and least-privil
 ### Layer 4: Administrative Kubeconfig Access
 * **Dynamic Bearer Tokens:** Cluster administrators and CI pipelines authenticate using short-lived bearer tokens generated on demand via `aws eks get-token` (AWS CLI `v1beta1` credential exec plugin).
 * **Zero Static Certs:** Eliminates static client certificates or hardcoded tokens on developer workstations.
+
+---
+
+## 5. Declarative Control Plane Guardrails & External Secrets Rotation
+
+* **Self-Service Namespace Hardening (Crossplane):** Workload namespaces provisioned via the `PlatformNamespace` XRD ([`crossplane/`](../../crossplane/README.md), [ADR-0009](../adr/0009-crossplane-control-plane-boundary-with-opentofu.md)) automatically enforce `pod-security.kubernetes.io/enforce: restricted`, tier-bounded `ResourceQuota`, default `LimitRange`, and default-deny ingress `NetworkPolicy` with continuous drift reconciliation.
+* **Externalized Secrets & Rotation (ESO):** Application credentials are synced dynamically via **External Secrets Operator** ([`argocd/`](../../argocd/README.md), [ADR-0010](../adr/0010-gitops-applicationset-and-external-secrets-operator.md)) from AWS Secrets Manager (Pod Identity / IRSA JWT), HashiCorp Vault (Kubernetes auth), or the local/CI `fake` provider on a declarative `refreshInterval`—ensuring zero plaintext secrets ever enter Git.
