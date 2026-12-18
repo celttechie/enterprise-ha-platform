@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Sanity and baseline structure verification tests for enterprise-ha-platform."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -63,6 +64,7 @@ class TestPlatformTemplateSanity(unittest.TestCase):
             "workloads/chaos-drills",
             "docs",
             "docs/adr",
+            "docs/evidence",
             "docs/milestones",
             "docs/security",
             "docs/operations",
@@ -84,6 +86,7 @@ class TestPlatformTemplateSanity(unittest.TestCase):
             ".github/PULL_REQUEST_TEMPLATE.md",
             ".github/workflows/ci.yml",
             "scripts/doctor.py",
+            "scripts/render_demo_svg.py",
             "docs/IMPLEMENTATION_PLAN.md",
             "docs/adr/0001-record-architecture-decisions.md",
             "docs/adr/0002-decoupled-monorepo-tiering.md",
@@ -146,6 +149,10 @@ class TestPlatformTemplateSanity(unittest.TestCase):
             "docs/milestones/milestone-5.3-keda-scaledobject.md",
             "docs/milestones/milestone-6.1-k6-load-test.md",
             "docs/milestones/milestone-6.2-and-6.3-chaos-drill-and-zero-5xx.md",
+            "docs/milestones/milestone-6.4-demo-evidence-and-media.md",
+            "docs/evidence/k6-chaos-summary.json",
+            "docs/evidence/enterprise-ha-overview-dashboard.json",
+            "docs/evidence/chaos-drill-demo.svg",
             "docs/security/security-model.md",
             "docs/operations/demonstration-runbook.md",
             "scripts/cloud-guardrails/auto-teardown.sh",
@@ -223,6 +230,7 @@ class TestPlatformTemplateSanity(unittest.TestCase):
             "workloads/load-tests/README.md",
             "workloads/chaos-drills/validate-cp-quorum-chaos.sh",
             "workloads/chaos-drills/run-drill.sh",
+            "workloads/chaos-drills/capture-demo-evidence.sh",
         ]
         for f in required_files:
             full_path = os.path.join(REPO_ROOT, f)
@@ -252,6 +260,32 @@ class TestPlatformTemplateSanity(unittest.TestCase):
         res = subprocess.run([script_path, "--help"], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, f"run-drill.sh --help failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("Usage: run-drill.sh", res.stdout)
+
+    def test_capture_evidence_script_help(self):
+        script_path = os.path.join(REPO_ROOT, "workloads", "chaos-drills", "capture-demo-evidence.sh")
+        res = subprocess.run([script_path, "--help"], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, f"capture-demo-evidence.sh --help failed:\n{res.stdout}\n{res.stderr}")
+        self.assertIn("Usage: capture-demo-evidence.sh", res.stdout)
+
+    def test_published_demo_evidence_artifacts(self):
+        k6_path = os.path.join(REPO_ROOT, "docs", "evidence", "k6-chaos-summary.json")
+        with open(k6_path, "r", encoding="utf-8") as fh:
+            k6_data = json.load(fh)
+        metrics = k6_data.get("metrics", {})
+        self.assertEqual(metrics["http_req_failed"]["passes"], 0)
+        self.assertEqual(metrics["ingest_2xx_rate"]["value"], 1)
+
+        dashboard_path = os.path.join(REPO_ROOT, "docs", "evidence", "enterprise-ha-overview-dashboard.json")
+        with open(dashboard_path, "r", encoding="utf-8") as fh:
+            dashboard = json.load(fh)
+        self.assertEqual(dashboard["uid"], "enterprise-ha-overview")
+        self.assertEqual(len(dashboard["panels"]), 4)
+
+        svg_path = os.path.join(REPO_ROOT, "docs", "evidence", "chaos-drill-demo.svg")
+        with open(svg_path, "r", encoding="utf-8") as fh:
+            svg_text = fh.read()
+        self.assertTrue(svg_text.startswith("<svg "), "chaos-drill-demo.svg must start with <svg ")
+        self.assertIn("</svg>", svg_text)
 
     def test_local_kvm_opentofu_validation(self):
         if not shutil.which("tofu") and not shutil.which("terraform"):
