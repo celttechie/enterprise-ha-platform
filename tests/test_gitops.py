@@ -205,6 +205,50 @@ class TestGitOpsManifests(unittest.TestCase):
         self.assertEqual(route["metadata"]["name"], "demo-app-route")
         self.assertEqual(route["spec"]["parentRefs"][0]["name"], "enterprise-ha-gateway")
 
+    def test_demo_app_resilience_pdbs_spread_and_netpol(self):
+        with open(
+            os.path.join(REPO_ROOT, "workloads/demo-app/manifests/pdb.yaml"),
+            "r",
+            encoding="utf-8",
+        ) as fh:
+            pdbs = [d for d in yaml.safe_load_all(fh) if d is not None]
+        pdb_names = {p["metadata"]["name"] for p in pdbs}
+        self.assertEqual(pdb_names, {"demo-app-api-pdb", "demo-app-worker-pdb"})
+        for pdb in pdbs:
+            self.assertEqual(pdb["apiVersion"], "policy/v1")
+            self.assertGreaterEqual(pdb["spec"]["minAvailable"], 1)
+
+        for dep_file in ("api.yaml", "worker.yaml"):
+            with open(
+                os.path.join(REPO_ROOT, "workloads/demo-app/manifests", dep_file),
+                "r",
+                encoding="utf-8",
+            ) as fh:
+                docs = [d for d in yaml.safe_load_all(fh) if d is not None]
+            dep = next(d for d in docs if d["kind"] == "Deployment")
+            pod_spec = dep["spec"]["template"]["spec"]
+            keys = {c["topologyKey"] for c in pod_spec["topologySpreadConstraints"]}
+            self.assertEqual(
+                keys, {"topology.kubernetes.io/zone", "kubernetes.io/hostname"}
+            )
+            self.assertIn("podAntiAffinity", pod_spec["affinity"])
+
+        with open(
+            os.path.join(REPO_ROOT, "workloads/demo-app/manifests/networkpolicy.yaml"),
+            "r",
+            encoding="utf-8",
+        ) as fh:
+            netpols = [d for d in yaml.safe_load_all(fh) if d is not None]
+        np_names = {n["metadata"]["name"] for n in netpols}
+        self.assertEqual(
+            np_names,
+            {
+                "demo-app-default-deny-ingress",
+                "demo-app-allow-gateway-and-monitoring",
+                "demo-app-redis-isolation",
+            },
+        )
+
     def test_validate_script_execution(self):
         script_path = os.path.join(ARGOCD_DIR, "scripts", "validate.sh")
         res = subprocess.run([script_path], capture_output=True, text=True)

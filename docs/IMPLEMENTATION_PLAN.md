@@ -47,7 +47,7 @@ Demonstrate enterprise High Availability, event-driven horizontal scalability, a
 
 ### Phase 5: High-Throughput Workload & Autoscaling Tier
 - [x] **[M5.1](milestones/milestone-5.1-decoupled-microservice-workload.md)**: Package decoupled microservice application (Stateless Ingress API + Redis Queue + Worker Pool, `HTTPRoute`, `ServiceMonitor`, `PodSecurity: restricted`) with a **Crossplane `PlatformNamespace`** claim (`gatewayAccess: "true"`, [ADR-0009](adr/0009-crossplane-control-plane-boundary-with-opentofu.md)), consuming credentials via **ESO `ExternalSecret`**, and reconciled by **Argo CD**.
-- [ ] **M5.2**: Configure `PodDisruptionBudgets` (PDB) and `topologySpreadConstraints` / `podAntiAffinity`.
+- [x] **[M5.2](milestones/milestone-5.2-pdb-affinity-and-netpol.md)**: Configure `PodDisruptionBudgets` (PDB), `topologySpreadConstraints` / `podAntiAffinity`, and scoped `NetworkPolicy` isolation (`envoy-gateway-system` / `monitoring` → API, API/Worker → Redis).
 - [ ] **M5.3**: Author KEDA `ScaledObject` triggering worker scaling (2 $\rightarrow$ 25 replicas) on queue depth and request rate.
 
 ### Phase 6: Automated Chaos Drills & Media Capture
