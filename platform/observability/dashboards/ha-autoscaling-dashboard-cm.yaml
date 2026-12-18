@@ -1,0 +1,76 @@
+# Pre-configured Grafana Dashboard for HA, KEDA Autoscaling, & CloudNative-PG (M4.4)
+# Auto-loaded by Grafana sidecar via label grafana_dashboard: "1".
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: enterprise-ha-autoscaling-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+    app.kubernetes.io/part-of: enterprise-ha-platform
+    app.kubernetes.io/managed-by: argocd
+data:
+  enterprise-ha-overview.json: |
+    {
+      "uid": "enterprise-ha-overview",
+      "title": "Enterprise HA & Autoscaling Overview",
+      "tags": ["enterprise-ha", "keda", "cnpg", "resilience"],
+      "timezone": "browser",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "10s",
+      "panels": [
+        {
+          "id": 1,
+          "type": "stat",
+          "title": "Ready Kubernetes Nodes",
+          "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0},
+          "targets": [
+            {
+              "expr": "sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"})",
+              "legendFormat": "Ready Nodes"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "type": "stat",
+          "title": "Active KEDA ScaledObjects",
+          "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0},
+          "targets": [
+            {
+              "expr": "sum(keda_scaler_active)",
+              "legendFormat": "Active Scalers"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "type": "timeseries",
+          "title": "Available Workload Replicas (KEDA Scaling)",
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6},
+          "targets": [
+            {
+              "expr": "kube_deployment_status_replicas_available{namespace=\"demo-app\"}",
+              "legendFormat": "{{deployment}}"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "type": "timeseries",
+          "title": "CloudNative-PG Cluster Health & Replication Lag",
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6},
+          "targets": [
+            {
+              "expr": "cnpg_collector_up",
+              "legendFormat": "Collector Up ({{pod}})"
+            },
+            {
+              "expr": "cnpg_pg_replication_lag",
+              "legendFormat": "Replication Lag ({{pod}})"
+            }
+          ]
+        }
+      ]
+    }

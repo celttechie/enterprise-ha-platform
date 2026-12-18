@@ -1,0 +1,20 @@
+# Prometheus ServiceMonitor scraping KEDA operator & metrics-server (M4.4)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: keda-metrics
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: enterprise-ha-platform
+    app.kubernetes.io/managed-by: argocd
+spec:
+  namespaceSelector:
+    matchNames:
+      - keda
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: keda-operator
+  endpoints:
+    - port: metricsservice
+      path: /metrics
+      interval: 15s
