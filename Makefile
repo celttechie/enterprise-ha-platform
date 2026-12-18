@@ -145,9 +145,18 @@ deploy-platform: ## Deploy platform tier services (Cilium/Longhorn for local-kvm
 			-f platform/ingress/aws-lbc/values.yaml \
 			--wait --timeout 5m; \
 	elif [ "$(TARGET)" = "gcp" ]; then \
+		set -e; \
 		echo "🌐 Deploying Platform Tier (GKE Gateway API + Compute PD CSI StorageClass) for gcp..."; \
 		export KUBECONFIG="$(CURDIR)/infra/environments/gcp/kubeconfig"; \
-		gcloud container clusters get-credentials enterprise-ha-gke --zone us-central1-a; \
+		if ! gcloud container clusters get-credentials enterprise-ha-gke --zone us-central1-a 2>/dev/null; then \
+			echo "ℹ️ Falling back to OpenTofu outputs + Application Default Credentials (ADC)..."; \
+			ENDPOINT=$$(cd infra/environments/gcp && tofu output -raw cluster_endpoint); \
+			CA_DATA=$$(cd infra/environments/gcp && tofu output -raw cluster_ca_certificate); \
+			TOKEN=$$(gcloud auth application-default print-access-token); \
+			printf 'apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    certificate-authority-data: %s\n    server: https://%s\n  name: enterprise-ha-gke\ncontexts:\n- context:\n    cluster: enterprise-ha-gke\n    user: gcp-adc\n  name: enterprise-ha-gke\ncurrent-context: enterprise-ha-gke\nusers:\n- name: gcp-adc\n  user:\n    token: %s\n' "$$CA_DATA" "$$ENDPOINT" "$$TOKEN" > "$$KUBECONFIG"; \
+			chmod 600 "$$KUBECONFIG"; \
+		fi; \
+		kubectl annotate storageclass standard-rwo storageclass.kubernetes.io/is-default-class- --overwrite 2>/dev/null || true; \
 		kubectl apply -f platform/storage/gcp-pd-csi/storageclass.yaml; \
 		kubectl apply -f platform/ingress/gke-gateway/gateway.yaml; \
 	else \
@@ -160,7 +169,7 @@ destroy: ## Destroy infrastructure for TARGET (e.g. make destroy TARGET=aws|gcp|
 	@if [ ! -d "infra/environments/$(TARGET)" ]; then \
 		echo "❌ Invalid target '$(TARGET)'. Supported: $(VALID_TARGETS)"; exit 1; \
 	fi
-	@cd infra/environments/$(TARGET) && tofu destroy -auto-approve || true
+	@cd infra/environments/$(TARGET) && tofu destroy -auto-approve
 
 .PHONY: guardrail-check
 guardrail-check: ## Audit active cloud resources and budget status (ADR-0003 cost guardrail)
