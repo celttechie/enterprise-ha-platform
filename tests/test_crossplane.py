@@ -105,9 +105,17 @@ class TestCrossplaneManifests(unittest.TestCase):
         allowed = set(params_schema["properties"].keys())
         ns_pattern = params_schema["properties"]["namespaceName"]["pattern"]
 
+        with open(
+            os.path.join(REPO_ROOT, "workloads/demo-app/crossplane-namespace-claim.yaml"),
+            "r",
+            encoding="utf-8",
+        ) as fh:
+            demo_claim = yaml.safe_load(fh)
+
         for example, expected_kind in [
             (self.claim, "PlatformNamespace"),
             (self.xr, "XPlatformNamespace"),
+            (demo_claim, "PlatformNamespace"),
         ]:
             self.assertEqual(example["kind"], expected_kind)
             self.assertEqual(
@@ -117,11 +125,12 @@ class TestCrossplaneManifests(unittest.TestCase):
             self.assertTrue(required.issubset(params.keys()))
             self.assertTrue(set(params.keys()).issubset(allowed))
             self.assertIsNotNone(re.match(ns_pattern, params["namespaceName"]))
-            for field in ("tier", "environment", "podSecurityStandard"):
+            for field in ("tier", "environment", "podSecurityStandard", "gatewayAccess"):
                 if field in params:
                     self.assertIn(
                         params[field], params_schema["properties"][field]["enum"]
                     )
+        self.assertEqual(demo_claim["spec"]["parameters"]["gatewayAccess"], "true")
 
     def test_validate_script_execution(self):
         script_path = os.path.join(CROSSPLANE_DIR, "scripts", "validate.sh")

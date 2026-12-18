@@ -175,6 +175,36 @@ class TestGitOpsManifests(unittest.TestCase):
         self.assertEqual(dashboard["title"], "Enterprise HA & Autoscaling Overview")
         self.assertEqual(len(dashboard["panels"]), 4)
 
+    def test_demo_app_workload_restricted_security_and_applicationset(self):
+        demo_appset = load_yaml("applicationsets/workloads-demo-app.yaml")
+        self.assertEqual(
+            {el["env"] for el in demo_appset["spec"]["generators"][0]["list"]["elements"]},
+            {"local-kvm", "aws", "gcp"},
+        )
+        for dep_file in ("redis.yaml", "api.yaml", "worker.yaml"):
+            with open(
+                os.path.join(REPO_ROOT, "workloads/demo-app/manifests", dep_file),
+                "r",
+                encoding="utf-8",
+            ) as fh:
+                docs = [d for d in yaml.safe_load_all(fh) if d is not None]
+            dep = next(d for d in docs if d["kind"] == "Deployment")
+            container = dep["spec"]["template"]["spec"]["containers"][0]
+            sc = container["securityContext"]
+            self.assertTrue(sc["runAsNonRoot"], f"{dep_file} must set runAsNonRoot=True")
+            self.assertTrue(sc["readOnlyRootFilesystem"], f"{dep_file} must set readOnlyRootFilesystem=True")
+            self.assertFalse(sc["allowPrivilegeEscalation"], f"{dep_file} must set allowPrivilegeEscalation=False")
+            self.assertEqual(sc["capabilities"]["drop"], ["ALL"])
+
+        with open(
+            os.path.join(REPO_ROOT, "workloads/demo-app/manifests/httproute.yaml"),
+            "r",
+            encoding="utf-8",
+        ) as fh:
+            route = yaml.safe_load(fh)
+        self.assertEqual(route["metadata"]["name"], "demo-app-route")
+        self.assertEqual(route["spec"]["parentRefs"][0]["name"], "enterprise-ha-gateway")
+
     def test_validate_script_execution(self):
         script_path = os.path.join(ARGOCD_DIR, "scripts", "validate.sh")
         res = subprocess.run([script_path], capture_output=True, text=True)

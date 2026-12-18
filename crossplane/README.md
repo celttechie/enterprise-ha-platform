@@ -40,6 +40,7 @@ Application teams request a hardened, multi-cloud-consistent workload namespace 
 | `costCenter` | No | String (default: `platform-shared`) | FinOps attribution label |
 | `podSecurityStandard` | No | `restricted` \| `baseline` (default: `restricted`) | Pod Security Admission enforce/audit/warn labels |
 | `providerConfigName` | No | String (default: `default`) | Target `provider-kubernetes` `ProviderConfig` |
+| `gatewayAccess` | No | `"true"` \| `"false"` (default: `"false"`) | Sets `platform.enterprise-ha.io/gateway-access` label for shared Gateway API `HTTPRoute` attachment |
 
 ### Composed Resources
 
