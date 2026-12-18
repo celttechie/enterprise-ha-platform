@@ -117,7 +117,7 @@ deploy: ## Deploy infrastructure & platform for TARGET (e.g. make deploy TARGET=
 	@cd infra/environments/$(TARGET) && tofu init && tofu apply -auto-approve
 
 .PHONY: deploy-platform
-deploy-platform: ## Deploy platform tier services (Cilium/Longhorn for local-kvm, AWS LBC/EBS CSI for aws)
+deploy-platform: ## Deploy platform tier services (Cilium/Longhorn for local-kvm, LBC/EBS for aws, Gateway/PD CSI for gcp)
 	@if [ "$(TARGET)" = "local-kvm" ]; then \
 		echo "🌐 Deploying Platform Tier (Cilium eBPF + Longhorn Storage) for local-kvm..."; \
 		export KUBECONFIG="$(CURDIR)/infra/environments/local-kvm/kubeconfig"; \
@@ -144,6 +144,12 @@ deploy-platform: ## Deploy platform tier services (Cilium/Longhorn for local-kvm
 			--namespace kube-system \
 			-f platform/ingress/aws-lbc/values.yaml \
 			--wait --timeout 5m; \
+	elif [ "$(TARGET)" = "gcp" ]; then \
+		echo "🌐 Deploying Platform Tier (GKE Gateway API + Compute PD CSI StorageClass) for gcp..."; \
+		export KUBECONFIG="$(CURDIR)/infra/environments/gcp/kubeconfig"; \
+		gcloud container clusters get-credentials enterprise-ha-gke --zone us-central1-a; \
+		kubectl apply -f platform/storage/gcp-pd-csi/storageclass.yaml; \
+		kubectl apply -f platform/ingress/gke-gateway/gateway.yaml; \
 	else \
 		echo "❌ Unsupported target for platform deployment: $(TARGET)"; exit 1; \
 	fi

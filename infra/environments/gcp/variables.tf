@@ -111,3 +111,19 @@ variable "node_disk_size_gb" {
   default     = 30
   description = "Root disk size in GB for each worker node"
 }
+
+# -----------------------------------------------------------------------------
+# Gateway API & Compute Persistent Disk CSI Configuration (Milestone 3.3)
+# -----------------------------------------------------------------------------
+
+variable "gateway_api_channel" {
+  type        = string
+  default     = "CHANNEL_STANDARD"
+  description = "GKE Gateway API channel (CHANNEL_STANDARD or CHANNEL_DISABLED)"
+}
+
+variable "enable_pd_csi_driver" {
+  type        = bool
+  default     = true
+  description = "Enable the Google Compute Engine Persistent Disk CSI Driver addon"
+}

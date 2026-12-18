@@ -33,7 +33,7 @@ Demonstrate enterprise High Availability, event-driven horizontal scalability, a
 ### Phase 3: Ephemeral GCP GKE Module (Parity & Free Tier)
 - [x] **[M3.1](milestones/milestone-3.1-gcp-gke-cluster.md)**: Define OpenTofu module `infra/modules/gcp-gke` (VPC and Zonal GKE Cluster for $0 management fee).
 - [x] **[M3.2](milestones/milestone-3.2-gcp-gke-spot-nodepool.md)**: Configure Spot NodePool with Google Cloud Workload Identity Federation.
-- [ ] **M3.3**: Configure GKE Gateway API and GCP Compute Persistent Disk CSI Driver.
+- [x] **[M3.3](milestones/milestone-3.3-gcp-gateway-and-pd-csi.md)**: Configure GKE Gateway API and GCP Compute Persistent Disk CSI Driver.
 
 ### Control Plane & GitOps Foundations (Cross-Cutting)
 - [x] **[Crossplane Self-Service Control Plane](../crossplane/README.md)**: `XPlatformNamespace` / `PlatformNamespace` XRD & Pipeline Composition (`function-patch-and-transform`) composing hardened `Namespace` (Pod Security `restricted`), tier-mapped `ResourceQuota`, `LimitRange`, and default-deny `NetworkPolicy`, verified via `crossplane render` in CI ([ADR-0009](adr/0009-crossplane-control-plane-boundary-with-opentofu.md)).
