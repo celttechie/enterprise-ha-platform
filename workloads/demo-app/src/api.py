@@ -10,6 +10,7 @@ Exposes:
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+import signal
 import socket
 import threading
 
@@ -140,10 +141,37 @@ class IngestionHandler(BaseHTTPRequestHandler):
         print(f"[api] {self.address_string()} - {fmt % args}", flush=True)
 
 
+def _install_signal_handlers(server, drain_seconds=1.0):
+    """Gracefully drain connections after Endpoint removal before shutting down."""
+    shutdown_started = threading.Event()
+
+    def _handle_signal(signum, _frame):
+        if shutdown_started.is_set():
+            return
+        shutdown_started.set()
+        sig_name = signal.Signals(signum).name
+        print(f"[api] received {sig_name}, draining for {drain_seconds:.1f}s before shutdown", flush=True)
+
+        def _drain_and_stop():
+            threading.Event().wait(drain_seconds)
+            server.shutdown()
+
+        threading.Thread(target=_drain_and_stop, daemon=True).start()
+
+    signal.signal(signal.SIGTERM, _handle_signal)
+    signal.signal(signal.SIGINT, _handle_signal)
+
+
 def main():
+    drain_seconds = float(os.getenv("SHUTDOWN_DRAIN_SECONDS", "1.0"))
     server = ThreadingHTTPServer(("0.0.0.0", PORT), IngestionHandler)
+    _install_signal_handlers(server, drain_seconds=drain_seconds)
     print(f"[api] listening on :{PORT} (redis={REDIS_HOST}:{REDIS_PORT}, queue={QUEUE_NAME})", flush=True)
-    server.serve_forever()
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()
+        print("[api] server stopped cleanly", flush=True)
 
 
 if __name__ == "__main__":

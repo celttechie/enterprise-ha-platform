@@ -68,6 +68,11 @@ if command -v k6 >/dev/null 2>&1; then
     "${EXTRA_ARGS[@]}" \
     "${SCRIPT_DIR}/surge.js"
 elif command -v docker >/dev/null 2>&1; then
+  DOCKER_NETWORK="${DOCKER_NETWORK:-host}"
+  DOCKER_RUN_ARGS=(--rm --network="${DOCKER_NETWORK}")
+  if [[ -n "${DOCKER_USER:-}" ]]; then
+    DOCKER_RUN_ARGS+=(--user "${DOCKER_USER}")
+  fi
   DOCKER_MOUNTS=(-v "${SCRIPT_DIR}:/scripts:ro")
   DOCKER_ARGS=()
   if [[ -n "${SUMMARY_EXPORT}" ]]; then
@@ -77,7 +82,7 @@ elif command -v docker >/dev/null 2>&1; then
     DOCKER_MOUNTS+=(-v "${SUMMARY_DIR}:/out")
     DOCKER_ARGS+=(--summary-export "/out/${SUMMARY_FILE}")
   fi
-  docker run --rm --network=host \
+  docker run "${DOCKER_RUN_ARGS[@]}" \
     "${DOCKER_MOUNTS[@]}" \
     grafana/k6:0.54.0 run \
     -e "TARGET_URL=${TARGET_URL}" \
