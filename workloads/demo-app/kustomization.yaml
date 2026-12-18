@@ -13,6 +13,8 @@ configMapGenerator:
 
 resources:
   - manifests/namespace.yaml
+  - manifests/pdb.yaml
+  - manifests/networkpolicy.yaml
   - manifests/redis.yaml
   - manifests/api.yaml
   - manifests/worker.yaml
