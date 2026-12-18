@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app-worker
+  namespace: demo-app
+  labels:
+    app: demo-app-worker
+    app.kubernetes.io/part-of: enterprise-ha-platform
+    app.kubernetes.io/managed-by: argocd
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: demo-app-worker
+  template:
+    metadata:
+      labels:
+        app: demo-app-worker
+        app.kubernetes.io/part-of: enterprise-ha-platform
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: python:3.12-alpine
+          command:
+            - python3
+            - /app/worker.py
+          env:
+            - name: REDIS_HOST
+              value: demo-app-redis
+            - name: REDIS_PORT
+              value: "6379"
+            - name: WORK_MS
+              value: "100"
+          envFrom:
+            - secretRef:
+                name: demo-app-runtime-secret
+                optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          volumeMounts:
+            - name: app-src
+              mountPath: /app
+              readOnly: true
+      volumes:
+        - name: app-src
+          configMap:
+            name: demo-app-src

@@ -1,0 +1,17 @@
+apiVersion: platform.enterprise-ha.io/v1alpha1
+kind: PlatformNamespace
+metadata:
+  name: demo-app
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: enterprise-ha-platform
+spec:
+  parameters:
+    namespaceName: demo-app
+    team: platform
+    costCenter: cc-1000
+    tier: medium
+    environment: local-kvm
+    podSecurityStandard: restricted
+    gatewayAccess: "true"
+    providerConfigName: default

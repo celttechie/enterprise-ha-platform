@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+configMapGenerator:
+  - name: demo-app-src
+    namespace: demo-app
+    files:
+      - src/api.py
+      - src/worker.py
+
+resources:
+  - manifests/namespace.yaml
+  - manifests/redis.yaml
+  - manifests/api.yaml
+  - manifests/worker.yaml
+  - manifests/httproute.yaml
+  - manifests/servicemonitor.yaml

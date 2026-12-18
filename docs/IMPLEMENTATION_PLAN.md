@@ -36,7 +36,7 @@ Demonstrate enterprise High Availability, event-driven horizontal scalability, a
 - [x] **[M3.3](milestones/milestone-3.3-gcp-gateway-and-pd-csi.md)**: Configure GKE Gateway API and GCP Compute Persistent Disk CSI Driver.
 
 ### Control Plane & GitOps Foundations (Cross-Cutting)
-- [x] **[Crossplane Self-Service Control Plane](../crossplane/README.md)**: `XPlatformNamespace` / `PlatformNamespace` XRD & Pipeline Composition (`function-patch-and-transform`) composing hardened `Namespace` (Pod Security `restricted`), tier-mapped `ResourceQuota`, `LimitRange`, and default-deny `NetworkPolicy`, verified via `crossplane render` in CI ([ADR-0009](adr/0009-crossplane-control-plane-boundary-with-opentofu.md)).
+- [x] **[Crossplane Self-Service Control Plane](../crossplane/README.md)**: `XPlatformNamespace` / `PlatformNamespace` XRD & Pipeline Composition (`function-patch-and-transform`) composing hardened `Namespace` (Pod Security `restricted`, optional `gatewayAccess` label for shared Gateway API `HTTPRoute` attachment), tier-mapped `ResourceQuota`, `LimitRange`, and default-deny `NetworkPolicy`, verified via `crossplane render` in CI ([ADR-0009](adr/0009-crossplane-control-plane-boundary-with-opentofu.md)).
 - [x] **[Argo CD ApplicationSet & External Secrets Operator](../argocd/README.md)**: Multi-cluster `ApplicationSet` (`local-kvm`, `aws`, `gcp`) with Kustomize overlays and ESO `ClusterSecretStore` (AWS Secrets Manager, HashiCorp Vault, local/CI `fake` provider) + `ExternalSecret`, verified via `kubeconform -strict` in CI ([ADR-0010](adr/0010-gitops-applicationset-and-external-secrets-operator.md)).
 
 ### Phase 4: Common Kubernetes Platform Services Layer (Argo CD GitOps-Managed)
@@ -46,7 +46,7 @@ Demonstrate enterprise High Availability, event-driven horizontal scalability, a
 - [x] **[M4.4](milestones/milestone-4.4-prometheus-and-grafana.md)**: Deploy **Prometheus & Grafana** (`kube-prometheus-stack`) via Argo CD `ApplicationSet` with `ServiceMonitor`s feeding KEDA and pre-configured HA/autoscaling dashboards.
 
 ### Phase 5: High-Throughput Workload & Autoscaling Tier
-- [ ] **M5.1**: Package decoupled microservice application (Stateless Ingress API + Redis/NATS Queue + Worker Pool) running inside a **Crossplane `PlatformNamespace`** claim ([ADR-0009](adr/0009-crossplane-control-plane-boundary-with-opentofu.md)), consuming credentials via **ESO `ExternalSecret`**, and reconciled by **Argo CD**.
+- [x] **[M5.1](milestones/milestone-5.1-decoupled-microservice-workload.md)**: Package decoupled microservice application (Stateless Ingress API + Redis Queue + Worker Pool, `HTTPRoute`, `ServiceMonitor`, `PodSecurity: restricted`) with a **Crossplane `PlatformNamespace`** claim (`gatewayAccess: "true"`, [ADR-0009](adr/0009-crossplane-control-plane-boundary-with-opentofu.md)), consuming credentials via **ESO `ExternalSecret`**, and reconciled by **Argo CD**.
 - [ ] **M5.2**: Configure `PodDisruptionBudgets` (PDB) and `topologySpreadConstraints` / `podAntiAffinity`.
 - [ ] **M5.3**: Author KEDA `ScaledObject` triggering worker scaling (2 $\rightarrow$ 25 replicas) on queue depth and request rate.
 

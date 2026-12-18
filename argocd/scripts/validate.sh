@@ -161,6 +161,11 @@ if command -v kubeconform >/dev/null 2>&1; then
         -schema-location default \
         -schema-location "${CRD_CATALOG}"
     done
+    kubectl kustomize "${REPO_ROOT}/workloads/demo-app" | kubeconform \
+      -strict \
+      -summary \
+      -schema-location default \
+      -schema-location "${CRD_CATALOG}"
   fi
   echo "✅ kubeconform schema validation passed for all Argo CD & ESO manifests!"
 else

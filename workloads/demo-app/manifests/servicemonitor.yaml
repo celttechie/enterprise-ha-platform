@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: demo-app-metrics
+  namespace: demo-app
+  labels:
+    app.kubernetes.io/part-of: enterprise-ha-platform
+    app.kubernetes.io/managed-by: argocd
+spec:
+  selector:
+    matchLabels:
+      app: demo-app-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

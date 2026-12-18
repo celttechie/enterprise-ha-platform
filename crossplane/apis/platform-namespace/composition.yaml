@@ -66,6 +66,9 @@ spec:
               - type: FromCompositeFieldPath
                 fromFieldPath: spec.parameters.podSecurityStandard
                 toFieldPath: spec.forProvider.manifest.metadata.labels["pod-security.kubernetes.io/warn"]
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.parameters.gatewayAccess
+                toFieldPath: spec.forProvider.manifest.metadata.labels["platform.enterprise-ha.io/gateway-access"]
 
           - name: namespace-resource-quota
             base:
