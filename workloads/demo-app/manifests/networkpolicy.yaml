@@ -62,6 +62,9 @@ spec:
         - podSelector:
             matchLabels:
               app: demo-app-worker
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: keda
       ports:
         - protocol: TCP
           port: 6379

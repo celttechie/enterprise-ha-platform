@@ -142,6 +142,7 @@ class TestPlatformTemplateSanity(unittest.TestCase):
             "docs/milestones/milestone-4.4-prometheus-and-grafana.md",
             "docs/milestones/milestone-5.1-decoupled-microservice-workload.md",
             "docs/milestones/milestone-5.2-pdb-affinity-and-netpol.md",
+            "docs/milestones/milestone-5.3-keda-scaledobject.md",
             "docs/security/security-model.md",
             "docs/operations/demonstration-runbook.md",
             "scripts/cloud-guardrails/auto-teardown.sh",
@@ -213,6 +214,7 @@ class TestPlatformTemplateSanity(unittest.TestCase):
             "workloads/demo-app/manifests/worker.yaml",
             "workloads/demo-app/manifests/httproute.yaml",
             "workloads/demo-app/manifests/servicemonitor.yaml",
+            "workloads/demo-app/manifests/scaledobject.yaml",
             "workloads/chaos-drills/validate-cp-quorum-chaos.sh",
         ]
         for f in required_files:

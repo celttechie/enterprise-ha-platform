@@ -249,6 +249,37 @@ class TestGitOpsManifests(unittest.TestCase):
             },
         )
 
+    def test_demo_app_keda_scaledobject_triggers_and_bounds(self):
+        with open(
+            os.path.join(REPO_ROOT, "workloads/demo-app/manifests/scaledobject.yaml"),
+            "r",
+            encoding="utf-8",
+        ) as fh:
+            so = yaml.safe_load(fh)
+        self.assertEqual(so["apiVersion"], "keda.sh/v1alpha1")
+        self.assertEqual(so["kind"], "ScaledObject")
+        self.assertEqual(so["spec"]["scaleTargetRef"]["name"], "demo-app-worker")
+        self.assertEqual(so["spec"]["minReplicaCount"], 2)
+        self.assertEqual(so["spec"]["maxReplicaCount"], 25)
+        trigger_types = {t["type"] for t in so["spec"]["triggers"]}
+        self.assertEqual(trigger_types, {"redis", "prometheus"})
+
+        with open(
+            os.path.join(REPO_ROOT, "workloads/demo-app/manifests/networkpolicy.yaml"),
+            "r",
+            encoding="utf-8",
+        ) as fh:
+            netpols = [d for d in yaml.safe_load_all(fh) if d is not None]
+        redis_np = next(
+            n for n in netpols if n["metadata"]["name"] == "demo-app-redis-isolation"
+        )
+        ns_selectors = [
+            f["namespaceSelector"]["matchLabels"]["kubernetes.io/metadata.name"]
+            for f in redis_np["spec"]["ingress"][0]["from"]
+            if "namespaceSelector" in f
+        ]
+        self.assertIn("keda", ns_selectors)
+
     def test_validate_script_execution(self):
         script_path = os.path.join(ARGOCD_DIR, "scripts", "validate.sh")
         res = subprocess.run([script_path], capture_output=True, text=True)
