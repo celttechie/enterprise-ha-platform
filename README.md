@@ -149,7 +149,16 @@ make destroy TARGET=gcp
 | `make chaos-cp` | Execute Local KVM control plane HA quorum & VIP failover drill |
 | `make chaos-restore` | Restore destroyed KVM cluster nodes and verify 6/6 Ready + etcd quorum |
 | `make load-test` | Run `k6` load test against `demo-app` (`LOAD_PROFILE=smoke\|surge`) |
+| `make capture-evidence` | Run chaos drill and export `k6` JSON, M4.4 Grafana dashboard JSON, and animated demo SVG |
 | `make destroy TARGET=<env>` | Tear down infrastructure for `local-kvm`, `aws`, or `gcp` |
+
+---
+
+## 📊 Live Chaos Verification Evidence
+
+Captured automatically via `make capture-evidence` ([M6.4 Report](docs/milestones/milestone-6.4-demo-evidence-and-media.md) | [`k6-chaos-summary.json`](docs/evidence/k6-chaos-summary.json) | [`enterprise-ha-overview-dashboard.json`](docs/evidence/enterprise-ha-overview-dashboard.json)):
+
+![Enterprise HA Chaos Drill Demo](docs/evidence/chaos-drill-demo.svg)
 
 ---
 
@@ -190,4 +199,4 @@ make destroy TARGET=gcp
 * **Phase 3 (GCP GKE):** [M3.1 GCP GKE Cluster](docs/milestones/milestone-3.1-gcp-gke-cluster.md) | [M3.2 Spot NodePool & Workload Identity](docs/milestones/milestone-3.2-gcp-gke-spot-nodepool.md) | [M3.3 GKE Gateway API & PD CSI](docs/milestones/milestone-3.3-gcp-gateway-and-pd-csi.md)
 * **Phase 4 (Platform Services):** [M4.1 Envoy Gateway & Gateway API](docs/milestones/milestone-4.1-envoy-gateway-api.md) | [M4.2 Metrics Server & KEDA](docs/milestones/milestone-4.2-metrics-server-and-keda.md) | [M4.3 CloudNative-PG HA PostgreSQL](docs/milestones/milestone-4.3-cloudnative-pg.md) | [M4.4 Prometheus & Grafana](docs/milestones/milestone-4.4-prometheus-and-grafana.md)
 * **Phase 5 (Workloads & Scaling):** [M5.1 Decoupled Microservice Workload](docs/milestones/milestone-5.1-decoupled-microservice-workload.md) | [M5.2 PDBs, Anti-Affinity & NetworkPolicies](docs/milestones/milestone-5.2-pdb-affinity-and-netpol.md) | [M5.3 KEDA ScaledObject (2→25)](docs/milestones/milestone-5.3-keda-scaledobject.md)
-* **Phase 6 (Chaos & Verification):** [M6.1 k6 Load Generation](docs/milestones/milestone-6.1-k6-load-test.md) | [M6.2 & M6.3 Automated Chaos Drill & Zero-5xx](docs/milestones/milestone-6.2-and-6.3-chaos-drill-and-zero-5xx.md)
+* **Phase 6 (Chaos & Verification):** [M6.1 k6 Load Generation](docs/milestones/milestone-6.1-k6-load-test.md) | [M6.2 & M6.3 Automated Chaos Drill & Zero-5xx](docs/milestones/milestone-6.2-and-6.3-chaos-drill-and-zero-5xx.md) | [M6.4 Demo Evidence & Media](docs/milestones/milestone-6.4-demo-evidence-and-media.md)

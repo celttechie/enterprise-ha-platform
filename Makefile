@@ -207,6 +207,11 @@ demo: ## Run automated load generation and chaos resilience drill
 		echo "ℹ️ No drill script found at workloads/chaos-drills/run-drill.sh"; \
 	fi
 
+.PHONY: capture-evidence
+capture-evidence: ## Run chaos drill and export k6 JSON, Grafana dashboard JSON, and animated SVG
+	@echo "📸 Capturing demo evidence artifacts..."
+	@bash workloads/chaos-drills/capture-demo-evidence.sh --target $${TARGET:-kind} --profile $${LOAD_PROFILE:-smoke}
+
 .PHONY: clean
 clean: ## Clean up local test caches, venvs, and build artifacts
 	@echo "🧹 Cleaning temporary artifacts..."
