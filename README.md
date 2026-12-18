@@ -29,9 +29,9 @@ An enterprise-grade, multi-cloud Kubernetes platform engineered to demonstrate *
                       ▼                      ▼                      ▼
          ┌────────────────────────┐┌───────────────────┐┌───────────────────┐
          │       Local KVM        ││      AWS EKS      ││      GCP GKE      │
-         │   (Talos Linux / K3s)  ││  (Spot Instances) ││  (Spot / Zonal)   │
+         │      (Talos Linux)     ││  (Spot Instances) ││  (Spot / Zonal)   │
          │  • Cost: $0.00         ││  • Ephemeral IaC  ││  • $0 Control Fee │
-         │  • 3 Control / 3 Worker││  • Multi-AZ       ││  • Multi-Zone     │
+         │  • 3 Control / 3 Worker││  • Multi-AZ       ││  • Zonal (Spot)   │
          │  • Longhorn 3x Storage ││  • AWS EBS CSI    ││  • GCP PD CSI     │
          │  • VIP: Virtual IP     ││  • IRSA / Pod ID  ││  • Workload ID    │
          └────────────────────────┘└───────────────────┘└───────────────────┘
@@ -69,12 +69,14 @@ enterprise-ha-platform/
 │
 ├── workloads/              # TIER 3: Applications & Resilience Harness
 │   ├── demo-app/           # High-throughput ingestion API & worker pool
-│   ├── load-tests/         # Synthetic traffic generation (k6 / Locust)
-│   └── chaos-drills/       # Automated failure injection scripts (virsh / aws cli)
+│   ├── load-tests/         # Synthetic traffic generation (k6 surge.js)
+│   └── chaos-drills/       # Automated failure injection (kind / local-kvm / aws / gcp)
 │
 ├── docs/                   # Living Documentation Architecture
 │   ├── IMPLEMENTATION_PLAN.md # Roadmap with real-time status badges
 │   ├── adr/                # Architecture Decision Records
+│   ├── milestones/         # Per-milestone delivery & verification reports
+│   ├── evidence/           # Captured k6 JSON, Grafana dashboard JSON & demo SVG
 │   ├── security/           # Threat model & zero-leakage security posture
 │   └── operations/         # Demonstration runbooks & media recording guides
 │
@@ -149,6 +151,7 @@ make destroy TARGET=gcp
 | `make chaos-cp` | Execute Local KVM control plane HA quorum & VIP failover drill |
 | `make chaos-restore` | Restore destroyed KVM cluster nodes and verify 6/6 Ready + etcd quorum |
 | `make load-test` | Run `k6` load test against `demo-app` (`LOAD_PROFILE=smoke\|surge`) |
+| `make demo` | Execute automated load generation and chaos resilience drill (`run-drill.sh`) |
 | `make capture-evidence` | Run chaos drill and export `k6` JSON, M4.4 Grafana dashboard JSON, and animated demo SVG |
 | `make destroy TARGET=<env>` | Tear down infrastructure for `local-kvm`, `aws`, or `gcp` |
 

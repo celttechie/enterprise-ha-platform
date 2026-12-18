@@ -15,11 +15,11 @@ Provision a realistic, 6-node virtual Kubernetes infrastructure substrate on loc
 
 ## 2. Architecture & File Layout
 
-* **Module:** [`infra/modules/kvm-cluster/`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/kvm-cluster)
+* **Module:** [`infra/modules/kvm-cluster/`](../../infra/modules/kvm-cluster)
   * `main.tf`: Defines base OS volume caching, 3 control plane domains, and 3 worker domains with secondary volumes.
   * `variables.tf`: Fully parameterized memory, vCPU, disk size, and deterministic MAC addressing.
   * `outputs.tf`: Exports node domain names and dynamic IP allocations.
-* **Environment:** [`infra/environments/local-kvm/`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/local-kvm)
+* **Environment:** [`infra/environments/local-kvm/`](../../infra/environments/local-kvm)
   * `main.tf`: Instantiates the module.
   * `terraform.tfvars.example`: Sanitized template for local execution.
 

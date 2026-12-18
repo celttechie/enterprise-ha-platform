@@ -2,7 +2,7 @@
 
 * **Status:** Complete & Validated (OpenTofu Module & Multi-AZ VPC Architecture Ready)
 * **Target Environment:** `aws` (AWS EKS v1.31 / Multi-AZ VPC / KMS Envelope Encryption)
-* **Architecture References:** [ADR-0003: Multi-Cloud Abstraction and Spot Cost Guardrails](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0003-multi-cloud-abstraction-and-spot-cost-guardrails.md), [ADR-0008: Single Shared NAT Gateway for Ephemeral Cloud Testbeds](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0008-single-shared-nat-gateway-for-ephemeral-cloud-testbeds.md), [Security & Least-Privilege Architecture Model](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/security/security-model.md)
+* **Architecture References:** [ADR-0003: Multi-Cloud Abstraction and Spot Cost Guardrails](../adr/0003-multi-cloud-abstraction-and-spot-cost-guardrails.md), [ADR-0008: Single Shared NAT Gateway for Ephemeral Cloud Testbeds](../adr/0008-single-shared-nat-gateway-for-ephemeral-cloud-testbeds.md), [Security & Least-Privilege Architecture Model](../security/security-model.md)
 * **Date:** 2026-11-06
 
 ---
@@ -52,21 +52,21 @@ Milestone 2.1 establishes the foundational infrastructure module for **AWS EKS**
 ```
 
 * **Module: `infra/modules/aws-eks/`:**
-  * [`variables.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/variables.tf): Parameterizes VPC CIDR (`10.0.0.0/16`), 3 AZs (`us-east-2a`, `us-east-2b`, `us-east-2c`), subnets, Kubernetes version (`1.31`), `single_nat_gateway` toggle, and KMS encryption.
-  * [`vpc.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/vpc.tf): Implements Multi-AZ VPC with 3 public subnets (`kubernetes.io/role/elb = 1`), 3 private subnets (`kubernetes.io/role/internal-elb = 1`), Internet Gateway, single EIP & NAT Gateway in Public Subnet 1 (toggleable to 3 NATs in production), and route table associations.
-  * [`kms.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/kms.tf): Dedicated AWS KMS Customer Managed Key (`aws_kms_key.eks_secrets`) with automatic key rotation and IAM policies for EKS secret envelope encryption.
-  * [`iam.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/iam.tf):
+  * [`variables.tf`](../../infra/modules/aws-eks/variables.tf): Parameterizes VPC CIDR (`10.0.0.0/16`), 3 AZs (`us-east-2a`, `us-east-2b`, `us-east-2c`), subnets, Kubernetes version (`1.31`), `single_nat_gateway` toggle, and KMS encryption.
+  * [`vpc.tf`](../../infra/modules/aws-eks/vpc.tf): Implements Multi-AZ VPC with 3 public subnets (`kubernetes.io/role/elb = 1`), 3 private subnets (`kubernetes.io/role/internal-elb = 1`), Internet Gateway, single EIP & NAT Gateway in Public Subnet 1 (toggleable to 3 NATs in production), and route table associations.
+  * [`kms.tf`](../../infra/modules/aws-eks/kms.tf): Dedicated AWS KMS Customer Managed Key (`aws_kms_key.eks_secrets`) with automatic key rotation and IAM policies for EKS secret envelope encryption.
+  * [`iam.tf`](../../infra/modules/aws-eks/iam.tf):
     * EKS Control Plane IAM Role (`AmazonEKSClusterPolicy`, `AmazonEKSVPCResourceController`).
     * Worker Node IAM Role with `AmazonSSMManagedInstanceCore` for keyless remote sessions.
     * IAM OIDC Provider (`aws_iam_openid_connect_provider`) for IRSA workload identity.
     * Fallback deterministic `ED25519` keypair archived directly to AWS Secrets Manager (`aws_secretsmanager_secret.node_ssh_private_key`).
-  * [`security_groups.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/security_groups.tf): Cluster and worker security groups with zero open port 22 ingress and strict control-plane-to-node rules.
-  * [`eks.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/eks.tf): `aws_eks_cluster` resource with control plane logging (`api`, `audit`, `authenticator`, `controllerManager`, `scheduler`), private/public endpoint access, and KMS encryption config.
-  * [`outputs.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/outputs.tf): Exposes cluster endpoints, OIDC ARN, KMS ARN, IAM roles, and VPC/subnet IDs.
+  * [`security_groups.tf`](../../infra/modules/aws-eks/security_groups.tf): Cluster and worker security groups with zero open port 22 ingress and strict control-plane-to-node rules.
+  * [`eks.tf`](../../infra/modules/aws-eks/eks.tf): `aws_eks_cluster` resource with control plane logging (`api`, `audit`, `authenticator`, `controllerManager`, `scheduler`), private/public endpoint access, and KMS encryption config.
+  * [`outputs.tf`](../../infra/modules/aws-eks/outputs.tf): Exposes cluster endpoints, OIDC ARN, KMS ARN, IAM roles, and VPC/subnet IDs.
 
 * **Environment Root: `infra/environments/aws/`:**
-  * [`main.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/aws/main.tf): Declares AWS and TLS providers with default tags and invokes `module.aws_eks`.
-  * [`variables.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/aws/variables.tf), [`outputs.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/aws/outputs.tf), and [`terraform.tfvars.example`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/aws/terraform.tfvars.example).
+  * [`main.tf`](../../infra/environments/aws/main.tf): Declares AWS and TLS providers with default tags and invokes `module.aws_eks`.
+  * [`variables.tf`](../../infra/environments/aws/variables.tf), [`outputs.tf`](../../infra/environments/aws/outputs.tf), and [`terraform.tfvars.example`](../../infra/environments/aws/terraform.tfvars.example).
 
 ---
 

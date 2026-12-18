@@ -3,7 +3,7 @@
 * **Status:** Accepted
 * **Date:** 2026-11-04
 * **Deciders:** Platform Engineering Team
-* **Related:** [ADR-0006: Native Declarative Talos Configuration](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0006-native-talos-configuration-via-opentofu-provider.md), [Milestone 1.4: Control Plane Quorum Chaos Drill](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/milestones/milestone-1.4-control-plane-quorum-chaos.md)
+* **Related:** [ADR-0006: Native Declarative Talos Configuration](0006-native-talos-configuration-via-opentofu-provider.md), [Milestone 1.4: Control Plane Quorum Chaos Drill](../milestones/milestone-1.4-control-plane-quorum-chaos.md)
 
 ---
 
