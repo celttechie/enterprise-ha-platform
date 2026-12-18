@@ -1,0 +1,43 @@
+# High Availability PostgreSQL 16 Cluster managed by CloudNative-PG (Milestone 4.3)
+# 3 instances (1 primary + 2 streaming replicas) with automated unsupervised failover
+# and ESO-managed bootstrap credentials (zero plaintext passwords in Git).
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: enterprise-ha-postgres
+  namespace: demo-app
+  labels:
+    app.kubernetes.io/part-of: enterprise-ha-platform
+    app.kubernetes.io/managed-by: argocd
+spec:
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.6
+  primaryUpdateStrategy: unsupervised
+  startDelay: 30
+  stopDelay: 30
+
+  bootstrap:
+    initdb:
+      database: enterprise_ha
+      owner: demo_app
+      secret:
+        name: demo-app-db-credentials
+
+  storage:
+    size: 1Gi
+
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    podAntiAffinityType: preferred
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  monitoring:
+    enablePodMonitor: false

@@ -125,6 +125,24 @@ class TestGitOpsManifests(unittest.TestCase):
         self.assertTrue(keda_vals["prometheus"]["operator"]["enabled"])
         self.assertTrue(keda_vals["prometheus"]["metricServer"]["enabled"])
 
+    def test_cnpg_applicationset_and_ha_cluster_config(self):
+        cnpg_appset = load_yaml("applicationsets/platform-cnpg.yaml")
+        self.assertEqual(
+            {el["env"] for el in cnpg_appset["spec"]["generators"][0]["list"]["elements"]},
+            {"local-kvm", "aws", "gcp"},
+        )
+        with open(
+            os.path.join(REPO_ROOT, "platform/storage/cnpg/cluster-ha.yaml"),
+            "r",
+            encoding="utf-8",
+        ) as fh:
+            cluster = yaml.safe_load(fh)
+        self.assertEqual(cluster["apiVersion"], "postgresql.cnpg.io/v1")
+        self.assertEqual(cluster["kind"], "Cluster")
+        self.assertGreaterEqual(cluster["spec"]["instances"], 3)
+        self.assertEqual(cluster["spec"]["primaryUpdateStrategy"], "unsupervised")
+        self.assertTrue(cluster["spec"]["affinity"]["enablePodAntiAffinity"])
+
     def test_validate_script_execution(self):
         script_path = os.path.join(ARGOCD_DIR, "scripts", "validate.sh")
         res = subprocess.run([script_path], capture_output=True, text=True)
