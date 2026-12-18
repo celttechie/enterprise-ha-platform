@@ -145,6 +145,7 @@ class TestPlatformTemplateSanity(unittest.TestCase):
             "docs/milestones/milestone-5.2-pdb-affinity-and-netpol.md",
             "docs/milestones/milestone-5.3-keda-scaledobject.md",
             "docs/milestones/milestone-6.1-k6-load-test.md",
+            "docs/milestones/milestone-6.2-and-6.3-chaos-drill-and-zero-5xx.md",
             "docs/security/security-model.md",
             "docs/operations/demonstration-runbook.md",
             "scripts/cloud-guardrails/auto-teardown.sh",
@@ -221,6 +222,7 @@ class TestPlatformTemplateSanity(unittest.TestCase):
             "workloads/load-tests/run-load-test.sh",
             "workloads/load-tests/README.md",
             "workloads/chaos-drills/validate-cp-quorum-chaos.sh",
+            "workloads/chaos-drills/run-drill.sh",
         ]
         for f in required_files:
             full_path = os.path.join(REPO_ROOT, f)
@@ -244,6 +246,12 @@ class TestPlatformTemplateSanity(unittest.TestCase):
         res = subprocess.run([script_path, "--help"], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, f"run-load-test.sh --help failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("Usage: run-load-test.sh", res.stdout)
+
+    def test_chaos_drill_script_help(self):
+        script_path = os.path.join(REPO_ROOT, "workloads", "chaos-drills", "run-drill.sh")
+        res = subprocess.run([script_path, "--help"], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, f"run-drill.sh --help failed:\n{res.stdout}\n{res.stderr}")
+        self.assertIn("Usage: run-drill.sh", res.stdout)
 
     def test_local_kvm_opentofu_validation(self):
         if not shutil.which("tofu") and not shutil.which("terraform"):
