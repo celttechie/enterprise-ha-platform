@@ -103,6 +103,28 @@ class TestGitOpsManifests(unittest.TestCase):
         self.assertEqual(envoy_gw["metadata"]["name"], gke_gw["metadata"]["name"])
         self.assertEqual(envoy_gw["spec"]["listeners"], gke_gw["spec"]["listeners"])
 
+    def test_autoscaling_applicationsets_and_keda_ha_values(self):
+        ms_appset = load_yaml("applicationsets/platform-metrics-server.yaml")
+        keda_appset = load_yaml("applicationsets/platform-keda.yaml")
+        self.assertEqual(
+            {el["env"] for el in ms_appset["spec"]["generators"][0]["list"]["elements"]},
+            {"local-kvm", "aws"},
+        )
+        self.assertEqual(
+            {el["env"] for el in keda_appset["spec"]["generators"][0]["list"]["elements"]},
+            {"local-kvm", "aws", "gcp"},
+        )
+        with open(
+            os.path.join(REPO_ROOT, "platform/autoscaling/keda/values.yaml"),
+            "r",
+            encoding="utf-8",
+        ) as fh:
+            keda_vals = yaml.safe_load(fh)
+        self.assertGreaterEqual(keda_vals["operator"]["replicaCount"], 2)
+        self.assertGreaterEqual(keda_vals["metricsServer"]["replicaCount"], 2)
+        self.assertTrue(keda_vals["prometheus"]["operator"]["enabled"])
+        self.assertTrue(keda_vals["prometheus"]["metricServer"]["enabled"])
+
     def test_validate_script_execution(self):
         script_path = os.path.join(ARGOCD_DIR, "scripts", "validate.sh")
         res = subprocess.run([script_path], capture_output=True, text=True)

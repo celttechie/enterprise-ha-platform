@@ -1,0 +1,58 @@
+# Production HA Helm Values for KEDA (Kubernetes Event-Driven Autoscaling) (M4.2)
+# Chart: https://kedacore.github.io/charts (pinned v2.16.1)
+# Deployed across all three targets (local-kvm, aws, gcp) via Argo CD ApplicationSet.
+
+operator:
+  replicaCount: 2
+
+metricsServer:
+  replicaCount: 2
+
+webhooks:
+  enabled: true
+  replicaCount: 2
+
+podDisruptionBudget:
+  operator:
+    minAvailable: 1
+  metricServer:
+    minAvailable: 1
+  webhooks:
+    minAvailable: 1
+
+resources:
+  operator:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  metricServer:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  webhooks:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+prometheus:
+  metricServer:
+    enabled: true
+    port: 8080
+    path: /metrics
+  operator:
+    enabled: true
+    port: 8080
+    path: /metrics
+  webhooks:
+    enabled: true
+    port: 8080
+    path: /metrics
