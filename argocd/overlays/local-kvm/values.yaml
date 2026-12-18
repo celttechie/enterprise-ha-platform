@@ -6,7 +6,7 @@ secretStoreRef:
   kind: ClusterSecretStore
 refreshInterval: 5m
 storageClass: longhorn
-ingressClass: cilium
+ingressClass: envoy-gateway
 autoscaling:
   minReplicas: 2
   maxReplicas: 10

@@ -74,6 +74,35 @@ class TestGitOpsManifests(unittest.TestCase):
             self.assertIn(key, fake_data)
             self.assertIn(prop, fake_data[key])
 
+    def test_envoy_gateway_applicationset_and_gateway_parity(self):
+        eg_appset = load_yaml("applicationsets/platform-envoy-gateway.yaml")
+        self.assertEqual(eg_appset["kind"], "ApplicationSet")
+        self.assertEqual(
+            eg_appset["spec"]["template"]["spec"]["project"],
+            self.project["metadata"]["name"],
+        )
+        envs = {
+            el["env"]
+            for el in eg_appset["spec"]["generators"][0]["list"]["elements"]
+        }
+        self.assertEqual(envs, {"local-kvm", "aws"})
+
+        with open(
+            os.path.join(REPO_ROOT, "platform/ingress/envoy-gateway/gateway.yaml"),
+            "r",
+            encoding="utf-8",
+        ) as fh:
+            envoy_gw = yaml.safe_load(fh)
+        with open(
+            os.path.join(REPO_ROOT, "platform/ingress/gke-gateway/gateway.yaml"),
+            "r",
+            encoding="utf-8",
+        ) as fh:
+            gke_gw = yaml.safe_load(fh)
+
+        self.assertEqual(envoy_gw["metadata"]["name"], gke_gw["metadata"]["name"])
+        self.assertEqual(envoy_gw["spec"]["listeners"], gke_gw["spec"]["listeners"])
+
     def test_validate_script_execution(self):
         script_path = os.path.join(ARGOCD_DIR, "scripts", "validate.sh")
         res = subprocess.run([script_path], capture_output=True, text=True)

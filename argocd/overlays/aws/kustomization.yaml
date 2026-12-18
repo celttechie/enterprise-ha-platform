@@ -19,7 +19,7 @@ patches:
         value: gp3
       - op: replace
         path: /data/INGRESS_CLASS
-        value: alb
+        value: envoy-gateway
   - target:
       group: external-secrets.io
       version: v1beta1

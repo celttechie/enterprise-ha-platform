@@ -1,0 +1,34 @@
+# Production HA Helm Values for Envoy Gateway (Milestone 4.1)
+# Chart: oci://docker.io/envoyproxy/gateway-helm (pinned v1.3.0)
+
+deployment:
+  replicas: 2
+  envoyGateway:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
+      capabilities:
+        drop:
+          - ALL
+  pod:
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            control-plane: envoy-gateway
+
+hpa:
+  enabled: false
+
+podDisruptionBudget:
+  minAvailable: 1

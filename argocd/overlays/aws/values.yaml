@@ -6,7 +6,7 @@ secretStoreRef:
   kind: ClusterSecretStore
 refreshInterval: 1h
 storageClass: gp3
-ingressClass: alb
+ingressClass: envoy-gateway
 autoscaling:
   minReplicas: 2
   maxReplicas: 25

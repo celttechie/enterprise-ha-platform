@@ -145,7 +145,10 @@ if command -v kubeconform >/dev/null 2>&1; then
     "${ARGOCD_DIR}/projects" \
     "${ARGOCD_DIR}/applicationsets" \
     "${ARGOCD_DIR}/external-secrets" \
-    "${ARGOCD_DIR}/overlays/base/platform-config.yaml"
+    "${ARGOCD_DIR}/overlays/base/platform-config.yaml" \
+    "${REPO_ROOT}/platform/ingress/envoy-gateway/gatewayclass.yaml" \
+    "${REPO_ROOT}/platform/ingress/envoy-gateway/gateway.yaml" \
+    "${REPO_ROOT}/platform/ingress/gke-gateway/gateway.yaml"
 
   if command -v kubectl >/dev/null 2>&1; then
     for env in local-kvm aws gcp; do

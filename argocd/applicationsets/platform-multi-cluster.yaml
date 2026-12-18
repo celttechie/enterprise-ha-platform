@@ -17,13 +17,13 @@ spec:
             clusterUrl: https://kubernetes.default.svc
             secretStore: platform-fake-store
             storageClass: longhorn
-            ingressClass: cilium
+            ingressClass: envoy-gateway
           - env: aws
             clusterName: enterprise-ha-eks
             clusterUrl: https://eks-control-plane.placeholder.local
             secretStore: platform-aws-secrets-manager
             storageClass: gp3
-            ingressClass: alb
+            ingressClass: envoy-gateway
           - env: gcp
             clusterName: enterprise-ha-gke
             clusterUrl: https://gke-control-plane.placeholder.local

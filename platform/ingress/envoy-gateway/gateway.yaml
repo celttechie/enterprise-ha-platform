@@ -1,0 +1,23 @@
+# Standardized Platform Layer-7 Gateway (Envoy Gateway — Local KVM & AWS EKS)
+# Mirrors platform/ingress/gke-gateway/gateway.yaml so HTTPRoutes are 100% portable
+# across Local KVM, AWS EKS, and GCP GKE.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: enterprise-ha-gateway
+  namespace: envoy-gateway-system
+  labels:
+    app.kubernetes.io/part-of: enterprise-ha-platform
+    app.kubernetes.io/managed-by: argocd
+spec:
+  gatewayClassName: envoy-gateway
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              platform.enterprise-ha.io/gateway-access: "true"
