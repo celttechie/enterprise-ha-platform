@@ -37,5 +37,7 @@ module "gcp_gke" {
   node_min_size            = var.node_min_size
   node_max_size            = var.node_max_size
   node_disk_size_gb        = var.node_disk_size_gb
+  gateway_api_channel      = var.gateway_api_channel
+  enable_pd_csi_driver     = var.enable_pd_csi_driver
   labels                   = var.labels
 }

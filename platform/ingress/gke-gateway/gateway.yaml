@@ -1,0 +1,21 @@
+# GKE Managed Gateway API External Layer-7 Gateway (Milestone 3.3)
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: enterprise-ha-gateway
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: enterprise-ha-platform
+    platform.enterprise-ha.io/environment: gcp
+spec:
+  gatewayClassName: gke-l7-global-external-managed
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              platform.enterprise-ha.io/gateway-access: "true"

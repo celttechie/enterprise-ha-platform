@@ -45,8 +45,13 @@ resource "google_container_cluster" "primary" {
       enabled = true
     }
     gce_persistent_disk_csi_driver_config {
-      enabled = true
+      enabled = var.enable_pd_csi_driver
     }
+  }
+
+  # GKE Managed Gateway API (Milestone 3.3)
+  gateway_api_config {
+    channel = var.gateway_api_channel
   }
 
   release_channel {

@@ -74,3 +74,17 @@ output "node_service_account_email" {
   description = "Email address of the dedicated worker node service account"
   value       = module.gcp_gke.node_service_account_email
 }
+
+# -----------------------------------------------------------------------------
+# Gateway API & Compute Persistent Disk CSI Outputs (Milestone 3.3)
+# -----------------------------------------------------------------------------
+
+output "gateway_api_channel" {
+  description = "Configured GKE Gateway API release channel"
+  value       = module.gcp_gke.gateway_api_channel
+}
+
+output "pd_csi_driver_enabled" {
+  description = "Whether the GCP Compute Persistent Disk CSI Driver addon is enabled"
+  value       = module.gcp_gke.pd_csi_driver_enabled
+}
