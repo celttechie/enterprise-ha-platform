@@ -39,14 +39,14 @@ Demonstrate enterprise High Availability, event-driven horizontal scalability, a
 - [x] **[Crossplane Self-Service Control Plane](../crossplane/README.md)**: `XPlatformNamespace` / `PlatformNamespace` XRD & Pipeline Composition (`function-patch-and-transform`) composing hardened `Namespace` (Pod Security `restricted`), tier-mapped `ResourceQuota`, `LimitRange`, and default-deny `NetworkPolicy`, verified via `crossplane render` in CI ([ADR-0009](adr/0009-crossplane-control-plane-boundary-with-opentofu.md)).
 - [x] **[Argo CD ApplicationSet & External Secrets Operator](../argocd/README.md)**: Multi-cluster `ApplicationSet` (`local-kvm`, `aws`, `gcp`) with Kustomize overlays and ESO `ClusterSecretStore` (AWS Secrets Manager, HashiCorp Vault, local/CI `fake` provider) + `ExternalSecret`, verified via `kubeconform -strict` in CI ([ADR-0010](adr/0010-gitops-applicationset-and-external-secrets-operator.md)).
 
-### Phase 4: Common Kubernetes Platform Services Layer
-- [ ] **M4.1**: Standardize Ingress Gateway (Envoy Gateway / Ingress-Nginx) across all three targets.
-- [ ] **M4.2**: Deploy Metrics Server and **KEDA** (Kubernetes Event-Driven Autoscaling) operator ([ADR-0004](adr/0004-event-driven-autoscaling-with-keda.md)).
-- [ ] **M4.3**: Deploy CloudNative-PG Operator for automated PostgreSQL primary/replica failover.
-- [ ] **M4.4**: Deploy Prometheus & Grafana with pre-configured HA and autoscaling dashboards.
+### Phase 4: Common Kubernetes Platform Services Layer (Argo CD GitOps-Managed)
+- [x] **[M4.1](milestones/milestone-4.1-envoy-gateway-api.md)**: Standardize Layer-7 Ingress on **Kubernetes Gateway API** (**Envoy Gateway** on `local-kvm`/`aws`, GKE Managed Gateway on `gcp`) reconciled via Argo CD `ApplicationSet`.
+- [ ] **M4.2**: Deploy Metrics Server and **KEDA** (Kubernetes Event-Driven Autoscaling) operator via Argo CD `ApplicationSet` ([ADR-0004](adr/0004-event-driven-autoscaling-with-keda.md)).
+- [ ] **M4.3**: Deploy **CloudNative-PG** Operator via Argo CD `ApplicationSet` for automated PostgreSQL primary/replica failover, with credentials managed via External Secrets Operator ([ADR-0010](adr/0010-gitops-applicationset-and-external-secrets-operator.md)).
+- [ ] **M4.4**: Deploy **Prometheus & Grafana** (`kube-prometheus-stack`) via Argo CD `ApplicationSet` with `ServiceMonitor`s feeding KEDA and pre-configured HA/autoscaling dashboards.
 
 ### Phase 5: High-Throughput Workload & Autoscaling Tier
-- [ ] **M5.1**: Package decoupled microservice application (Stateless Ingress API + Redis/NATS Queue + Worker Pool).
+- [ ] **M5.1**: Package decoupled microservice application (Stateless Ingress API + Redis/NATS Queue + Worker Pool) running inside a **Crossplane `PlatformNamespace`** claim ([ADR-0009](adr/0009-crossplane-control-plane-boundary-with-opentofu.md)), consuming credentials via **ESO `ExternalSecret`**, and reconciled by **Argo CD**.
 - [ ] **M5.2**: Configure `PodDisruptionBudgets` (PDB) and `topologySpreadConstraints` / `podAntiAffinity`.
 - [ ] **M5.3**: Author KEDA `ScaledObject` triggering worker scaling (2 $\rightarrow$ 25 replicas) on queue depth and request rate.
 

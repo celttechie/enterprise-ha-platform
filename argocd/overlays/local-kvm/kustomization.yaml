@@ -19,7 +19,7 @@ patches:
         value: longhorn
       - op: replace
         path: /data/INGRESS_CLASS
-        value: cilium
+        value: envoy-gateway
   - target:
       group: external-secrets.io
       version: v1beta1
