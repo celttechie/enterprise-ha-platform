@@ -51,7 +51,7 @@ Demonstrate enterprise High Availability, event-driven horizontal scalability, a
 - [x] **[M5.3](milestones/milestone-5.3-keda-scaledobject.md)**: Author KEDA `ScaledObject` triggering `demo-app-worker` scaling (2 $\rightarrow$ 25 replicas) on Redis queue depth (`jobs`) and Prometheus ingestion rate.
 
 ### Phase 6: Automated Chaos Drills & Media Capture
-- [ ] **M6.1**: Implement `k6` load generation script simulating 500+ concurrent users / 2,000 RPS.
-- [ ] **M6.2**: Author `workloads/chaos-drills/run-drill.sh` automating the Black Friday surge + node termination.
-- [ ] **M6.3**: Verify zero dropped requests (100% HTTP 200, 0% 5xx) during node crash.
-- [ ] **M6.4**: Record terminal animation (`k9s` split-screen) and export Grafana dashboard snapshots for publication ([Demonstration Runbook](operations/demonstration-runbook.md)).
+- [x] **[M6.1](milestones/milestone-6.1-k6-load-test.md)**: Implement `k6` load generation script (`workloads/load-tests/surge.js` + Dockerized runner) simulating 500+ concurrent users / 2,000 RPS against `demo-app` Gateway API.
+- [ ] **M6.2**: Author `workloads/chaos-drills/run-drill.sh` automating the Black Friday surge + node/pod termination across `local-kvm`, `aws`, `gcp`, and `kind` (validating PDB + KEDA scaling).
+- [ ] **M6.3**: Verify zero dropped requests (100% HTTP 2xx — `200`/`202`, 0% 5xx) during failure injection.
+- [ ] **M6.4**: Record terminal animation (`k9s` split-screen) and export M4.4 Grafana dashboard snapshots + `k6` summary JSON for publication ([Demonstration Runbook](operations/demonstration-runbook.md)).

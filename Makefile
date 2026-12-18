@@ -191,6 +191,11 @@ chaos-restore: ## Restore any powered-off or destroyed cluster nodes and verify 
 	@echo "🔄 Restoring cluster state after chaos testing..."
 	@bash workloads/chaos-drills/validate-cp-quorum-chaos.sh --restore
 
+.PHONY: load-test
+load-test: ## Run k6 load test against demo-app (LOAD_PROFILE=smoke|surge TARGET_URL=http://...)
+	@echo "📈 Executing k6 load test..."
+	@bash workloads/load-tests/run-load-test.sh --profile $${LOAD_PROFILE:-smoke} --target $${TARGET_URL:-http://127.0.0.1:18080}
+
 .PHONY: demo
 demo: ## Run automated load generation and chaos resilience drill
 	@echo "🎯 Executing demonstration drill..."
