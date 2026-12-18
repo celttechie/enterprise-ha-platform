@@ -148,6 +148,7 @@ make destroy TARGET=gcp
 | `make budget` | Inspect active AWS Budget spend and alert thresholds ($5.00 limit) |
 | `make chaos-cp` | Execute Local KVM control plane HA quorum & VIP failover drill |
 | `make chaos-restore` | Restore destroyed KVM cluster nodes and verify 6/6 Ready + etcd quorum |
+| `make load-test` | Run `k6` load test against `demo-app` (`LOAD_PROFILE=smoke\|surge`) |
 | `make destroy TARGET=<env>` | Tear down infrastructure for `local-kvm`, `aws`, or `gcp` |
 
 ---
@@ -189,3 +190,4 @@ make destroy TARGET=gcp
 * **Phase 3 (GCP GKE):** [M3.1 GCP GKE Cluster](docs/milestones/milestone-3.1-gcp-gke-cluster.md) | [M3.2 Spot NodePool & Workload Identity](docs/milestones/milestone-3.2-gcp-gke-spot-nodepool.md) | [M3.3 GKE Gateway API & PD CSI](docs/milestones/milestone-3.3-gcp-gateway-and-pd-csi.md)
 * **Phase 4 (Platform Services):** [M4.1 Envoy Gateway & Gateway API](docs/milestones/milestone-4.1-envoy-gateway-api.md) | [M4.2 Metrics Server & KEDA](docs/milestones/milestone-4.2-metrics-server-and-keda.md) | [M4.3 CloudNative-PG HA PostgreSQL](docs/milestones/milestone-4.3-cloudnative-pg.md) | [M4.4 Prometheus & Grafana](docs/milestones/milestone-4.4-prometheus-and-grafana.md)
 * **Phase 5 (Workloads & Scaling):** [M5.1 Decoupled Microservice Workload](docs/milestones/milestone-5.1-decoupled-microservice-workload.md) | [M5.2 PDBs, Anti-Affinity & NetworkPolicies](docs/milestones/milestone-5.2-pdb-affinity-and-netpol.md) | [M5.3 KEDA ScaledObject (2→25)](docs/milestones/milestone-5.3-keda-scaledobject.md)
+* **Phase 6 (Chaos & Verification):** [M6.1 k6 Load Generation](docs/milestones/milestone-6.1-k6-load-test.md)

@@ -59,6 +59,7 @@ class TestPlatformTemplateSanity(unittest.TestCase):
             "workloads/demo-app",
             "workloads/demo-app/src",
             "workloads/demo-app/manifests",
+            "workloads/load-tests",
             "workloads/chaos-drills",
             "docs",
             "docs/adr",
@@ -143,6 +144,7 @@ class TestPlatformTemplateSanity(unittest.TestCase):
             "docs/milestones/milestone-5.1-decoupled-microservice-workload.md",
             "docs/milestones/milestone-5.2-pdb-affinity-and-netpol.md",
             "docs/milestones/milestone-5.3-keda-scaledobject.md",
+            "docs/milestones/milestone-6.1-k6-load-test.md",
             "docs/security/security-model.md",
             "docs/operations/demonstration-runbook.md",
             "scripts/cloud-guardrails/auto-teardown.sh",
@@ -215,6 +217,9 @@ class TestPlatformTemplateSanity(unittest.TestCase):
             "workloads/demo-app/manifests/httproute.yaml",
             "workloads/demo-app/manifests/servicemonitor.yaml",
             "workloads/demo-app/manifests/scaledobject.yaml",
+            "workloads/load-tests/surge.js",
+            "workloads/load-tests/run-load-test.sh",
+            "workloads/load-tests/README.md",
             "workloads/chaos-drills/validate-cp-quorum-chaos.sh",
         ]
         for f in required_files:
@@ -233,6 +238,12 @@ class TestPlatformTemplateSanity(unittest.TestCase):
         res = subprocess.run([teardown_path, "--help"], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, f"auto-teardown.sh --help failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("Usage: auto-teardown.sh", res.stdout)
+
+    def test_load_test_script_help(self):
+        script_path = os.path.join(REPO_ROOT, "workloads", "load-tests", "run-load-test.sh")
+        res = subprocess.run([script_path, "--help"], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, f"run-load-test.sh --help failed:\n{res.stdout}\n{res.stderr}")
+        self.assertIn("Usage: run-load-test.sh", res.stdout)
 
     def test_local_kvm_opentofu_validation(self):
         if not shutil.which("tofu") and not shutil.which("terraform"):
