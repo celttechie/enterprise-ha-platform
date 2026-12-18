@@ -3,7 +3,7 @@
 * **Status:** Accepted
 * **Date:** 2026-11-06
 * **Deciders:** Platform Engineering Team
-* **Related:** [ADR-0003: Multi-Cloud Abstraction and Spot Cost Guardrails](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0003-multi-cloud-abstraction-and-spot-cost-guardrails.md), [Milestone 2.1: Ephemeral AWS EKS Module](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/milestones/milestone-2.1-aws-eks-module.md)
+* **Related:** [ADR-0003: Multi-Cloud Abstraction and Spot Cost Guardrails](0003-multi-cloud-abstraction-and-spot-cost-guardrails.md), [Milestone 2.1: Ephemeral AWS EKS Module](../milestones/milestone-2.1-aws-eks-module.md)
 
 ---
 

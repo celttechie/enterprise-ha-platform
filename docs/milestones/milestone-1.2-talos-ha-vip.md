@@ -2,7 +2,7 @@
 
 * **Status:** Verified & Fully Operational (Live Cluster Deployed)
 * **Target Environment:** `local-kvm` (Libvirt / KVM / Talos Linux on bare-metal hypervisor)
-* **Architecture Reference:** [ADR-0006: Native Declarative Talos Configuration & Lifecycle via OpenTofu Provider](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0006-native-talos-configuration-via-opentofu-provider.md)
+* **Architecture Reference:** [ADR-0006: Native Declarative Talos Configuration & Lifecycle via OpenTofu Provider](../adr/0006-native-talos-configuration-via-opentofu-provider.md)
 * **Date:** 2026-11-03
 
 ---
@@ -21,11 +21,11 @@ Milestone 1.2 implements an **HA Layer-2 Virtual IP (VIP)** across the 3 control
 ## 2. File & Configuration Layout
 
 * **Environment Variables & Outputs:**
-  * [`infra/environments/local-kvm/variables.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/local-kvm/variables.tf): Parameterizes `controlplane_vip` (`192.168.122.200`), `talos_version` (`v1.8.1`), and `talos_image_url`.
-  * [`infra/environments/local-kvm/outputs.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/local-kvm/outputs.tf): Exports `controlplane_vip`, `kubernetes_api_endpoint`, and `kubeconfig_path`.
+  * [`infra/environments/local-kvm/variables.tf`](../../infra/environments/local-kvm/variables.tf): Parameterizes `controlplane_vip` (`192.168.122.200`), `talos_version` (`v1.8.1`), and `talos_image_url`.
+  * [`infra/environments/local-kvm/outputs.tf`](../../infra/environments/local-kvm/outputs.tf): Exports `controlplane_vip`, `kubernetes_api_endpoint`, and `kubeconfig_path`.
 * **Native Talos OpenTofu Provider Definition:**
-  * [`infra/environments/local-kvm/main.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/local-kvm/main.tf): Declares required providers `siderolabs/talos (~> 0.7.0)` and `hashicorp/local (~> 2.5)`.
-  * [`infra/environments/local-kvm/talos.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/local-kvm/talos.tf):
+  * [`infra/environments/local-kvm/main.tf`](../../infra/environments/local-kvm/main.tf): Declares required providers `siderolabs/talos (~> 0.7.0)` and `hashicorp/local (~> 2.5)`.
+  * [`infra/environments/local-kvm/talos.tf`](../../infra/environments/local-kvm/talos.tf):
     * `talos_machine_secrets`: Natively generates and manages cluster PKI/tokens in state.
     * `data "talos_machine_configuration" "controlplane"`: Generates control plane config with VIP and Cilium CNI patches in HCL (`dhcp = true` on `eth0`).
     * `data "talos_machine_configuration" "worker"`: Generates worker config with Cilium CNI and `/dev/vdb` Longhorn storage patches.
@@ -35,7 +35,7 @@ Milestone 1.2 implements an **HA Layer-2 Virtual IP (VIP)** across the 3 control
     * `talos_cluster_kubeconfig.this`: Automatically extracts administrative `kubeconfig`.
     * `local_file.kubeconfig`: Saves `kubeconfig` locally with strict permissions (0600).
 * **Security & Git Hygiene:**
-  * [`infra/environments/local-kvm/talos/.gitignore`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/local-kvm/talos/.gitignore): Ensures generated machine configs, secrets, and client configs are never tracked in Git.
+  * [`infra/environments/local-kvm/talos/.gitignore`](../../infra/environments/local-kvm/talos/.gitignore): Ensures generated machine configs, secrets, and client configs are never tracked in Git.
   * Root `.gitignore` ignores `kubeconfig` and `*.tfvars`.
 
 ---

@@ -2,7 +2,7 @@
 
 * **Status:** Complete & Validated (OpenTofu Pod Identity Associations, StorageClass, and Helm Values Configured)
 * **Target Environment:** `aws` (AWS EKS v1.31 / AWS LBC / Amazon EBS CSI Driver / EKS Pod Identity)
-* **Architecture References:** [ADR-0002: Decoupled Monorepo Tiering](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0002-decoupled-monorepo-tiering.md), [ADR-0003: Multi-Cloud Abstraction and Spot Cost Guardrails](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0003-multi-cloud-abstraction-and-spot-cost-guardrails.md), [Security & Least-Privilege Architecture Model](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/security/security-model.md)
+* **Architecture References:** [ADR-0002: Decoupled Monorepo Tiering](../adr/0002-decoupled-monorepo-tiering.md), [ADR-0003: Multi-Cloud Abstraction and Spot Cost Guardrails](../adr/0003-multi-cloud-abstraction-and-spot-cost-guardrails.md), [Security & Least-Privilege Architecture Model](../security/security-model.md)
 * **Date:** 2026-11-07
 
 ---
@@ -37,16 +37,16 @@ Following the successful provisioning and verification of the foundational Multi
 ```
 
 * **Module `infra/modules/aws-eks/`:**
-  * [`ebs_csi.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/ebs_csi.tf): Defines `aws_iam_role.ebs_csi`, `aws_eks_pod_identity_association.ebs_csi`, KMS key grant policy, and `aws_eks_addon.ebs_csi`.
-  * [`lbc_iam.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/lbc_iam.tf): Defines `aws_iam_role.aws_lbc`, custom `aws_iam_policy.aws_lbc` with complete ALB/NLB permissions, and `aws_eks_pod_identity_association.aws_lbc`.
-  * [`outputs.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/outputs.tf): Exports `ebs_csi_role_arn`, `lbc_role_arn`, and `addon_ebs_csi_arn`.
+  * [`ebs_csi.tf`](../../infra/modules/aws-eks/ebs_csi.tf): Defines `aws_iam_role.ebs_csi`, `aws_eks_pod_identity_association.ebs_csi`, KMS key grant policy, and `aws_eks_addon.ebs_csi`.
+  * [`lbc_iam.tf`](../../infra/modules/aws-eks/lbc_iam.tf): Defines `aws_iam_role.aws_lbc`, custom `aws_iam_policy.aws_lbc` with complete ALB/NLB permissions, and `aws_eks_pod_identity_association.aws_lbc`.
+  * [`outputs.tf`](../../infra/modules/aws-eks/outputs.tf): Exports `ebs_csi_role_arn`, `lbc_role_arn`, and `addon_ebs_csi_arn`.
 
 * **Platform Layer `platform/`:**
-  * [`platform/storage/ebs-csi/storageclass.yaml`](file:///home/bjarrett/Projects/enterprise-ha-platform/platform/storage/ebs-csi/storageclass.yaml): Default `gp3-encrypted` StorageClass with `WaitForFirstConsumer` volume binding.
-  * [`platform/ingress/aws-lbc/values.yaml`](file:///home/bjarrett/Projects/enterprise-ha-platform/platform/ingress/aws-lbc/values.yaml): Production Helm values for AWS Load Balancer Controller with Multi-AZ topology spread.
+  * [`platform/storage/ebs-csi/storageclass.yaml`](../../platform/storage/ebs-csi/storageclass.yaml): Default `gp3-encrypted` StorageClass with `WaitForFirstConsumer` volume binding.
+  * [`platform/ingress/aws-lbc/values.yaml`](../../platform/ingress/aws-lbc/values.yaml): Production Helm values for AWS Load Balancer Controller with Multi-AZ topology spread.
 
 * **Automation & Operations:**
-  * [`Makefile`](file:///home/bjarrett/Projects/enterprise-ha-platform/Makefile): Enhanced `make deploy-platform TARGET=aws` to apply the `gp3-encrypted` StorageClass and install the AWS Load Balancer Controller Helm chart.
+  * [`Makefile`](../../Makefile): Enhanced `make deploy-platform TARGET=aws` to apply the `gp3-encrypted` StorageClass and install the AWS Load Balancer Controller Helm chart.
 
 ---
 

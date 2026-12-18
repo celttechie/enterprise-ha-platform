@@ -2,7 +2,7 @@
 
 * **Status:** Verified & Fully Operational (Live Chaos Drill Executed — **2s Failover Achieved**)
 * **Target Environment:** `local-kvm` (Libvirt / KVM / Talos Linux on bare-metal hypervisor)
-* **Architecture Reference:** [ADR-0006: Native Declarative Talos Configuration](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0006-native-talos-configuration-via-opentofu-provider.md), [ADR-0007: Split-Horizon Active/Active Control Plane Load Balancing & Fast VIP Failover](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0007-control-plane-load-balancing-and-fast-vip-failover.md)
+* **Architecture Reference:** [ADR-0006: Native Declarative Talos Configuration](../adr/0006-native-talos-configuration-via-opentofu-provider.md), [ADR-0007: Split-Horizon Active/Active Control Plane Load Balancing & Fast VIP Failover](../adr/0007-control-plane-load-balancing-and-fast-vip-failover.md)
 * **Date:** 2026-11-04
 
 ---
@@ -12,9 +12,9 @@ In a 3-node High Availability Kubernetes control plane, etcd maintains consensus
 
 During initial Milestone 1.4 chaos testing, we discovered that Talos Linux's built-in etcd VIP controller (`network.OperatorVIPConfigController`) required **45–48 seconds** to fail over `192.168.122.200` on an ungraceful power cut (`virsh destroy`) due to its hardcoded etcd session lease TTL, while routing 100% of API traffic to a single node.
 
-Per **[ADR-0007](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0007-control-plane-load-balancing-and-fast-vip-failover.md)**, we re-engineered Control Plane High Availability into a **Split-Horizon Active/Active Load-Balanced Architecture** with zero external Single Points of Failure (SPOF):
+Per **[ADR-0007](../adr/0007-control-plane-load-balancing-and-fast-vip-failover.md)**, we re-engineered Control Plane High Availability into a **Split-Horizon Active/Active Load-Balanced Architecture** with zero external Single Points of Failure (SPOF):
 1. **East-West (In-Cluster) Active/Active Load Balancing (`KubePrism` on `127.0.0.1:7445`):** Cilium eBPF (`kubeProxyReplacement: true`) and `kubelet` on all 6 nodes connect to local `KubePrism` (`127.0.0.1:7445`), which actively health-checks and distributes requests across all 3 control plane nodes (`192.168.122.6`, `.7`, `.8`) with **`<1s` failover**.
-2. **North-South (External) Kernel IPVS Load Balancing & Fast Lease (`kube-vip`):** Deployed declaratively via `cluster.inlineManifests` in [`talos.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/local-kvm/talos.tf) with tuned leader election (`vip_leaseduration=5`, `vip_renewdeadline=3`, `vip_retryperiod=1`) and **Linux Kernel IPVS (`lb_enable=true`)** round-robin load balancing across all 3 API servers.
+2. **North-South (External) Kernel IPVS Load Balancing & Fast Lease (`kube-vip`):** Deployed declaratively via `cluster.inlineManifests` in [`talos.tf`](../../infra/environments/local-kvm/talos.tf) with tuned leader election (`vip_leaseduration=5`, `vip_renewdeadline=3`, `vip_retryperiod=1`) and **Linux Kernel IPVS (`lb_enable=true`)** round-robin load balancing across all 3 API servers.
 3. **Self-Healing Restoration (`make chaos-restore`):** Automated recovery boots any powered-off VMs, reconciles missing VMs via OpenTofu if undefined, and verifies `6/6` `Ready` nodes and `3/3` etcd quorum membership.
 
 ---
@@ -22,7 +22,7 @@ Per **[ADR-0007](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/
 ## 2. Automation & File Layout
 
 * **Chaos Drill & Self-Healing Script:**
-  * [`workloads/chaos-drills/validate-cp-quorum-chaos.sh`](file:///home/bjarrett/Projects/enterprise-ha-platform/workloads/chaos-drills/validate-cp-quorum-chaos.sh):
+  * [`workloads/chaos-drills/validate-cp-quorum-chaos.sh`](../../workloads/chaos-drills/validate-cp-quorum-chaos.sh):
     1. Dynamically inspects Talos `AddressStatus` across all 3 control plane nodes (`192.168.122.6..8`) to identify which node currently holds the `192.168.122.200/32` VIP on `eth0`.
     2. Starts a continuous background `/livez` probe against `https://192.168.122.200:6443/livez`.
     3. Forcibly terminates the active VIP holder VM via `virsh destroy`.
@@ -31,7 +31,7 @@ Per **[ADR-0007](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/
     6. Restores the terminated VM (`restore_cluster`) and verifies all 6 nodes report `Ready` and all 3 control plane nodes are active in etcd quorum.
     7. Supports standalone `--restore` mode (`make chaos-restore`).
 * **Makefile Integration:**
-  * [`Makefile`](file:///home/bjarrett/Projects/enterprise-ha-platform/Makefile): Exposes `make chaos-cp` and `make chaos-restore` (and wires `make demo` to run the chaos drill).
+  * [`Makefile`](../../Makefile): Exposes `make chaos-cp` and `make chaos-restore` (and wires `make demo` to run the chaos drill).
 
 ---
 

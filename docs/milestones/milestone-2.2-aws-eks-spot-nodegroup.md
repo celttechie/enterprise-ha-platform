@@ -2,7 +2,7 @@
 
 * **Status:** Complete & Validated (OpenTofu Spot NodeGroup, Managed Addons, and Dry-Run Verified)
 * **Target Environment:** `aws` (AWS EKS v1.31 / EC2 Spot Instances / EKS Managed Addons)
-* **Architecture References:** [ADR-0003: Multi-Cloud Abstraction and Spot Cost Guardrails](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0003-multi-cloud-abstraction-and-spot-cost-guardrails.md), [ADR-0008: Single Shared NAT Gateway for Ephemeral Cloud Testbeds](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0008-single-shared-nat-gateway-for-ephemeral-cloud-testbeds.md), [Security & Least-Privilege Architecture Model](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/security/security-model.md)
+* **Architecture References:** [ADR-0003: Multi-Cloud Abstraction and Spot Cost Guardrails](../adr/0003-multi-cloud-abstraction-and-spot-cost-guardrails.md), [ADR-0008: Single Shared NAT Gateway for Ephemeral Cloud Testbeds](../adr/0008-single-shared-nat-gateway-for-ephemeral-cloud-testbeds.md), [Security & Least-Privilege Architecture Model](../security/security-model.md)
 * **Date:** 2026-11-07
 
 ---
@@ -42,13 +42,13 @@ Following the successful provisioning, live verification, and clean teardown of 
 ```
 
 * **Module `infra/modules/aws-eks/`:**
-  * [`variables.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/variables.tf): Parameterized `node_instance_types`, `node_capacity_type`, `node_desired_size`, `node_min_size`, `node_max_size`, `node_disk_size`, and `enable_pod_identity_agent`.
-  * [`nodegroup.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/nodegroup.tf): Implements `aws_eks_node_group.spot` across private subnets, with rolling update guardrails (`max_unavailable = 1`), spot labels (`role=worker`, `capacity-type=spot`), and cluster autoscaler tags.
-  * [`addons.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/addons.tf): Implements managed addons for `vpc-cni`, `kube-proxy`, `coredns`, and `eks-pod-identity-agent` with overwrite conflict resolution.
-  * [`outputs.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/modules/aws-eks/outputs.tf): Exports node group ID, ARN, status, and addon ARNs.
+  * [`variables.tf`](../../infra/modules/aws-eks/variables.tf): Parameterized `node_instance_types`, `node_capacity_type`, `node_desired_size`, `node_min_size`, `node_max_size`, `node_disk_size`, and `enable_pod_identity_agent`.
+  * [`nodegroup.tf`](../../infra/modules/aws-eks/nodegroup.tf): Implements `aws_eks_node_group.spot` across private subnets, with rolling update guardrails (`max_unavailable = 1`), spot labels (`role=worker`, `capacity-type=spot`), and cluster autoscaler tags.
+  * [`addons.tf`](../../infra/modules/aws-eks/addons.tf): Implements managed addons for `vpc-cni`, `kube-proxy`, `coredns`, and `eks-pod-identity-agent` with overwrite conflict resolution.
+  * [`outputs.tf`](../../infra/modules/aws-eks/outputs.tf): Exports node group ID, ARN, status, and addon ARNs.
 
 * **Environment `infra/environments/aws/`:**
-  * [`main.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/aws/main.tf), [`variables.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/aws/variables.tf), [`outputs.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/aws/outputs.tf), and [`terraform.tfvars.example`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/aws/terraform.tfvars.example).
+  * [`main.tf`](../../infra/environments/aws/main.tf), [`variables.tf`](../../infra/environments/aws/variables.tf), [`outputs.tf`](../../infra/environments/aws/outputs.tf), and [`terraform.tfvars.example`](../../infra/environments/aws/terraform.tfvars.example).
 
 ---
 

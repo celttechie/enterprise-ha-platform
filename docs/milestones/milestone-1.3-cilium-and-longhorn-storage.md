@@ -2,7 +2,7 @@
 
 * **Status:** Verified & Fully Operational (Live Cluster Deployed)
 * **Target Environment:** `local-kvm` (Libvirt / KVM / Talos Linux on bare-metal hypervisor)
-* **Architecture Reference:** [ADR-0002: Decoupled Monorepo Tiering](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0002-decoupled-monorepo-tiering.md), [ADR-0006: Native Declarative Talos Configuration](file:///home/bjarrett/Projects/enterprise-ha-platform/docs/adr/0006-native-talos-configuration-via-opentofu-provider.md)
+* **Architecture Reference:** [ADR-0002: Decoupled Monorepo Tiering](../adr/0002-decoupled-monorepo-tiering.md), [ADR-0006: Native Declarative Talos Configuration](../adr/0006-native-talos-configuration-via-opentofu-provider.md)
 * **Date:** 2026-11-03
 
 ---
@@ -17,13 +17,13 @@ With the 6-node Talos Linux HA cluster booted and its Layer-2 Virtual IP (`192.1
 ## 2. Architecture & File Layout
 
 * **Tier 1 Infrastructure Patch (`infra/environments/local-kvm/`):**
-  * [`talos.tf`](file:///home/bjarrett/Projects/enterprise-ha-platform/infra/environments/local-kvm/talos.tf): Adds `machine.kubelet.extraMounts` for `/var/lib/longhorn` with `["bind", "rshared", "rw"]` mount propagation and `cluster.proxy.disabled = true` on the worker configuration so Longhorn CSI mounts propagate cleanly between the Talos host and the containerized `kubelet`.
+  * [`talos.tf`](../../infra/environments/local-kvm/talos.tf): Adds `machine.kubelet.extraMounts` for `/var/lib/longhorn` with `["bind", "rshared", "rw"]` mount propagation and `cluster.proxy.disabled = true` on the worker configuration so Longhorn CSI mounts propagate cleanly between the Talos host and the containerized `kubelet`.
 * **Tier 2 Platform Services (`platform/`):**
-  * [`platform/cni/cilium/values.yaml`](file:///home/bjarrett/Projects/enterprise-ha-platform/platform/cni/cilium/values.yaml): Configures Cilium with `kubeProxyReplacement: true`, `k8sServiceHost: 192.168.122.200`, `k8sServicePort: 6443`, Hubble Relay enabled, and Talos-hardened security capabilities (`cgroup.autoMount.enabled: false`, `cgroup.hostRoot: /sys/fs/cgroup`, omitting `SYS_MODULE`).
-  * [`platform/storage/longhorn/namespace.yaml`](file:///home/bjarrett/Projects/enterprise-ha-platform/platform/storage/longhorn/namespace.yaml): Creates the `longhorn-system` namespace with `pod-security.kubernetes.io/enforce: privileged` required by Talos Linux's default PodSecurity admission controller.
-  * [`platform/storage/longhorn/values.yaml`](file:///home/bjarrett/Projects/enterprise-ha-platform/platform/storage/longhorn/values.yaml): Configures Longhorn with `defaultDataPath: /var/lib/longhorn` and `defaultReplicaCount: 3` (`defaultClassReplicaCount: 3`).
+  * [`platform/cni/cilium/values.yaml`](../../platform/cni/cilium/values.yaml): Configures Cilium with `kubeProxyReplacement: true`, `k8sServiceHost: 192.168.122.200`, `k8sServicePort: 6443`, Hubble Relay enabled, and Talos-hardened security capabilities (`cgroup.autoMount.enabled: false`, `cgroup.hostRoot: /sys/fs/cgroup`, omitting `SYS_MODULE`).
+  * [`platform/storage/longhorn/namespace.yaml`](../../platform/storage/longhorn/namespace.yaml): Creates the `longhorn-system` namespace with `pod-security.kubernetes.io/enforce: privileged` required by Talos Linux's default PodSecurity admission controller.
+  * [`platform/storage/longhorn/values.yaml`](../../platform/storage/longhorn/values.yaml): Configures Longhorn with `defaultDataPath: /var/lib/longhorn` and `defaultReplicaCount: 3` (`defaultClassReplicaCount: 3`).
 * **Unified Automation (`Makefile`):**
-  * [`Makefile`](file:///home/bjarrett/Projects/enterprise-ha-platform/Makefile): Adds `make deploy-platform` to declaratively install/upgrade Cilium eBPF and Longhorn via Helm.
+  * [`Makefile`](../../Makefile): Adds `make deploy-platform` to declaratively install/upgrade Cilium eBPF and Longhorn via Helm.
 
 ---
 
