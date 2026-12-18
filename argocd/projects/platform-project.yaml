@@ -12,10 +12,16 @@ spec:
     - https://charts.external-secrets.io
     - https://charts.crossplane.io/stable
     - docker.io/envoyproxy
+    - https://kubernetes-sigs.github.io/metrics-server/
+    - https://kedacore.github.io/charts
   destinations:
     - namespace: "platform-*"
       server: "*"
     - namespace: "envoy-gateway-system"
+      server: "*"
+    - namespace: "keda"
+      server: "*"
+    - namespace: "kube-system"
       server: "*"
     - namespace: "external-secrets"
       server: "*"
@@ -26,10 +32,14 @@ spec:
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace
+    - group: apiregistration.k8s.io
+      kind: APIService
     - group: external-secrets.io
       kind: ClusterSecretStore
     - group: gateway.networking.k8s.io
       kind: GatewayClass
+    - group: keda.sh
+      kind: ClusterTriggerAuthentication
     - group: rbac.authorization.k8s.io
       kind: ClusterRole
     - group: rbac.authorization.k8s.io
