@@ -14,12 +14,15 @@ spec:
     - docker.io/envoyproxy
     - https://kubernetes-sigs.github.io/metrics-server/
     - https://kedacore.github.io/charts
+    - https://cloudnative-pg.github.io/charts
   destinations:
     - namespace: "platform-*"
       server: "*"
     - namespace: "envoy-gateway-system"
       server: "*"
     - namespace: "keda"
+      server: "*"
+    - namespace: "cnpg-system"
       server: "*"
     - namespace: "kube-system"
       server: "*"

@@ -1,0 +1,29 @@
+# Production HA Helm Values for CloudNative-PG Operator (Milestone 4.3)
+# Chart: https://cloudnative-pg.github.io/charts (pinned v0.23.2)
+# Deployed across all three targets (local-kvm, aws, gcp) via Argo CD ApplicationSet.
+
+replicaCount: 2
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+monitoring:
+  # Enabled in M4.4 once kube-prometheus-stack PodMonitor CRDs are installed
+  podMonitorEnabled: false
+  grafanaDashboard:
+    create: false
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: cloudnative-pg
+          topologyKey: kubernetes.io/hostname

@@ -42,7 +42,7 @@ Demonstrate enterprise High Availability, event-driven horizontal scalability, a
 ### Phase 4: Common Kubernetes Platform Services Layer (Argo CD GitOps-Managed)
 - [x] **[M4.1](milestones/milestone-4.1-envoy-gateway-api.md)**: Standardize Layer-7 Ingress on **Kubernetes Gateway API** (**Envoy Gateway** on `local-kvm`/`aws`, GKE Managed Gateway on `gcp`) reconciled via Argo CD `ApplicationSet`.
 - [x] **[M4.2](milestones/milestone-4.2-metrics-server-and-keda.md)**: Deploy Metrics Server and **KEDA** (Kubernetes Event-Driven Autoscaling) operator via Argo CD `ApplicationSet` ([ADR-0004](adr/0004-event-driven-autoscaling-with-keda.md)).
-- [ ] **M4.3**: Deploy **CloudNative-PG** Operator via Argo CD `ApplicationSet` for automated PostgreSQL primary/replica failover, with credentials managed via External Secrets Operator ([ADR-0010](adr/0010-gitops-applicationset-and-external-secrets-operator.md)).
+- [x] **[M4.3](milestones/milestone-4.3-cloudnative-pg.md)**: Deploy **CloudNative-PG** Operator via Argo CD `ApplicationSet` for automated PostgreSQL primary/replica failover, with credentials managed via External Secrets Operator ([ADR-0010](adr/0010-gitops-applicationset-and-external-secrets-operator.md)).
 - [ ] **M4.4**: Deploy **Prometheus & Grafana** (`kube-prometheus-stack`) via Argo CD `ApplicationSet` with `ServiceMonitor`s feeding KEDA and pre-configured HA/autoscaling dashboards.
 
 ### Phase 5: High-Throughput Workload & Autoscaling Tier
