@@ -20,3 +20,4 @@ resources:
   - manifests/worker.yaml
   - manifests/httproute.yaml
   - manifests/servicemonitor.yaml
+  - manifests/scaledobject.yaml
