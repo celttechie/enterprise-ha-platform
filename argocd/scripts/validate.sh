@@ -149,7 +149,9 @@ if command -v kubeconform >/dev/null 2>&1; then
     "${REPO_ROOT}/platform/ingress/envoy-gateway/gatewayclass.yaml" \
     "${REPO_ROOT}/platform/ingress/envoy-gateway/gateway.yaml" \
     "${REPO_ROOT}/platform/ingress/gke-gateway/gateway.yaml" \
-    "${REPO_ROOT}/platform/storage/cnpg/cluster-ha.yaml"
+    "${REPO_ROOT}/platform/storage/cnpg/cluster-ha.yaml" \
+    "${REPO_ROOT}/platform/observability/dashboards/ha-autoscaling-dashboard-cm.yaml" \
+    "${REPO_ROOT}/platform/observability/monitors/keda-servicemonitor.yaml"
 
   if command -v kubectl >/dev/null 2>&1; then
     for env in local-kvm aws gcp; do

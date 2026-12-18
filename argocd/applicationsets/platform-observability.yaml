@@ -1,0 +1,63 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: platform-observability
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: enterprise-ha-platform
+    platform.enterprise-ha.io/component: observability
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - list:
+        elements:
+          - env: local-kvm
+            clusterUrl: https://kubernetes.default.svc
+          - env: aws
+            clusterUrl: https://eks-control-plane.placeholder.local
+          - env: gcp
+            clusterUrl: https://gke-control-plane.placeholder.local
+  template:
+    metadata:
+      name: "observability-{{.env}}"
+      labels:
+        app.kubernetes.io/part-of: enterprise-ha-platform
+        platform.enterprise-ha.io/environment: "{{.env}}"
+        platform.enterprise-ha.io/component: observability
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: enterprise-ha-platform
+      sources:
+        - repoURL: https://prometheus-community.github.io/helm-charts
+          chart: kube-prometheus-stack
+          targetRevision: 67.9.0
+          helm:
+            releaseName: kube-prometheus-stack
+            valueFiles:
+              - $values/platform/observability/kube-prometheus-stack/values.yaml
+        - repoURL: https://github.com/celttechie/enterprise-ha-platform.git
+          targetRevision: main
+          ref: values
+        - repoURL: https://github.com/celttechie/enterprise-ha-platform.git
+          targetRevision: main
+          path: platform/observability
+      destination:
+        server: "{{.clusterUrl}}"
+        namespace: monitoring
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+          allowEmpty: false
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m

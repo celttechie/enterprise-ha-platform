@@ -143,6 +143,38 @@ class TestGitOpsManifests(unittest.TestCase):
         self.assertEqual(cluster["spec"]["primaryUpdateStrategy"], "unsupervised")
         self.assertTrue(cluster["spec"]["affinity"]["enablePodAntiAffinity"])
 
+    def test_observability_applicationset_and_dashboard_json(self):
+        obs_appset = load_yaml("applicationsets/platform-observability.yaml")
+        self.assertEqual(
+            {el["env"] for el in obs_appset["spec"]["generators"][0]["list"]["elements"]},
+            {"local-kvm", "aws", "gcp"},
+        )
+        with open(
+            os.path.join(REPO_ROOT, "platform/observability/kube-prometheus-stack/values.yaml"),
+            "r",
+            encoding="utf-8",
+        ) as fh:
+            obs_vals = yaml.safe_load(fh)
+        self.assertEqual(
+            obs_vals["grafana"]["admin"]["existingSecret"],
+            "grafana-admin-credentials",
+        )
+        self.assertFalse(
+            obs_vals["prometheus"]["prometheusSpec"]["serviceMonitorSelectorNilUsesHelmValues"]
+        )
+        with open(
+            os.path.join(
+                REPO_ROOT,
+                "platform/observability/dashboards/ha-autoscaling-dashboard-cm.yaml",
+            ),
+            "r",
+            encoding="utf-8",
+        ) as fh:
+            dashboard_cm = yaml.safe_load(fh)
+        dashboard = json.loads(dashboard_cm["data"]["enterprise-ha-overview.json"])
+        self.assertEqual(dashboard["title"], "Enterprise HA & Autoscaling Overview")
+        self.assertEqual(len(dashboard["panels"]), 4)
+
     def test_validate_script_execution(self):
         script_path = os.path.join(ARGOCD_DIR, "scripts", "validate.sh")
         res = subprocess.run([script_path], capture_output=True, text=True)

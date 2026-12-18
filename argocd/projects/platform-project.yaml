@@ -15,6 +15,7 @@ spec:
     - https://kubernetes-sigs.github.io/metrics-server/
     - https://kedacore.github.io/charts
     - https://cloudnative-pg.github.io/charts
+    - https://prometheus-community.github.io/helm-charts
   destinations:
     - namespace: "platform-*"
       server: "*"
@@ -23,6 +24,8 @@ spec:
     - namespace: "keda"
       server: "*"
     - namespace: "cnpg-system"
+      server: "*"
+    - namespace: "monitoring"
       server: "*"
     - namespace: "kube-system"
       server: "*"
